@@ -1,6 +1,5 @@
 ---
-title: "ČLÁNEK FORBES"
-excerpt: "Venku zuří sněžná bouře, lomcuje stanem a hrozí, že nás každou chvíli zavalí sněhová lavina. Pod tíhou sněhu se celý stan hroutí, jako dva nebozí Atlasové držíme tíhu zády opřeni o prohýbající se plášť. V ruce pro jistotu držíme nože, abychom případně rozřízli stan a nouze se vyprostili..."
+title: "Rachot větru"
 date: 2019-11-25
 source:
   name: "Forbes Česko"

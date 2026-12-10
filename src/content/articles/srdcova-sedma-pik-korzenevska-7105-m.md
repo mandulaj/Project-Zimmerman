@@ -1,6 +1,5 @@
 ---
-title: "Srdcová sedma Pik Korženěvská 7105 m"
-excerpt: "Vrátili jsme se domů v plném počtu: dva lyžaři Martin a Karel a dva lezci já a Jaromír. Nesestřelili nás, ačkoli jsme v době pádu malajského letadla byli zrovna ve vzduchu nad Ukrajinou, neupili jsme se k smrti, ačkoli nám zachutnala ruská vodka Myagkov, nezabili jsme se v maršrutce, ačkoli to chvílemi vypadalo, že se o to náš řidič cestou do Džirgitalu pokouší, neumřeli jsme hlady, ačkoli v Tádžikistánu zrovna slavili Ramadán, ani jsme nezůstali pod lavinou, ačkoli k tomu měli kluci docela nakročeno, ani nás nespolkla trhlina, ačkoli Jaromír do jedné zahučel až po ramena a ani jsme se neskutáleli z vrcholového hřebínku, ačkoli mě moc nechybělo."
+title: "Srdcová sedma – Pik Korženěvská"
 date: 2014-09-10
 source:
   name: "Hedvábná stezka"

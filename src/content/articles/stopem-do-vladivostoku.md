@@ -1,6 +1,5 @@
 ---
 title: "Stopem do Vladivostoku"
-excerpt: "Stop do Vladislavi není zrovna výhra, když má člověk namířeno z Třebíče do Vladivostoku. Ale nějak se protluču. Volím nejkratší trasu, kterou lítají letadla, ale kdybych letěla, měla bych to příliš jednoduché. Ve Varšavě poznávám lavičku, kde jsem kdysi probděla noc. V Rize posouvám hodinky poprvé o hodinu napřed..."
 date: 2010-01-14
 source:
   name: "Hedvábná stezka"

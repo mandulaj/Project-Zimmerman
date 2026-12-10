@@ -1,5 +1,5 @@
 ---
-title: "DO SVĚTA SNADNO A POMALU!"
+title: "Do světa snadno a pomalu!"
 cover: ../../assets/articles/hobulet/HOBULET.jpg
 date: 2020-08-26
 source:

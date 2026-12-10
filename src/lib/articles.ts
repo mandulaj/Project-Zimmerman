@@ -121,6 +121,41 @@ export function plainText(md: string | undefined): string {
     .trim();
 }
 
+/**
+ * Teaser generated from the article text: the first real paragraphs, skipping headings,
+ * images, bylines and bold interview questions, ending at a sentence boundary when
+ * possible. An `excerpt` in the frontmatter overrides it.
+ */
+export function excerptOf(a: AnyArticle, max = 230): string | undefined {
+  if (a.data.excerpt) return a.data.excerpt;
+  const paragraphs = (a.body ?? '')
+    .replace(/(\p{L})-\s*\n\s*(\p{L})/gu, '$1$2') // words split across lines ("malin- kého")
+    .split(/\n/)
+    .map((p) => p.trim())
+    .filter((p) => p && !/^(#|!\[|\|)/.test(p))
+    .filter((p) => !/^.{0,60}\|\s*\d{1,2}\.\s?\d{1,2}\.\s?\d{4}$/.test(p)) // "Name | 27.02.2018"
+    .filter((p) => !/^(\*\*|__)[^*_]+\?\s*(\*\*|__)$/.test(p)); // bold question = interview question
+  let text = '';
+  for (const p of paragraphs) {
+    const clean = p
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]+>/g, '')
+      .replace(/(\*\*|__|\*|_|`)/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) continue;
+    text = text ? `${text} ${clean}` : clean;
+    if (text.length >= max) break;
+  }
+  if (!text) return undefined;
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const sentenceEnd = Math.max(...['. ', '! ', '? ', '… '].map((m) => cut.lastIndexOf(m)));
+  if (sentenceEnd > max * 0.5) return cut.slice(0, sentenceEnd + 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:–-]+$/, '')}…`;
+}
+
 export function readingMinutes(md: string | undefined): number {
   const words = plainText(md).split(' ').filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));

@@ -1,5 +1,5 @@
 ---
-title: "Rozhovor pro RAB"
+title: "Sněžná leopardice"
 date: 2019-12-02
 source:
   name: "Horolidi.cz"

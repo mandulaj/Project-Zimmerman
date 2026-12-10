@@ -33,7 +33,6 @@ const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefi
 
 const Translation = z.object({
   title: z.string().describe('English title. Use sentence or title case, not ALL CAPS.'),
-  excerpt: z.string().describe('English teaser, 1–3 sentences, translated from the Czech excerpt.'),
   slug: z.string().describe('Short English URL slug: lowercase ASCII words joined by hyphens, max ~6 words.'),
   body: z.string().describe('The full article body translated into English Markdown.'),
 });
@@ -100,7 +99,7 @@ async function main() {
       messages: [
         {
           role: 'user',
-          content: `Translate this article.\n\n<title>${data.title}</title>\n<excerpt>${data.excerpt ?? ''}</excerpt>\n<body>\n${body}\n</body>`,
+          content: `Translate this article.\n\n<title>${data.title}</title>\n<body>\n${body}\n</body>`,
         },
       ],
     });
@@ -119,7 +118,6 @@ async function main() {
 
     const fm = {
       title: out.title,
-      excerpt: out.excerpt || undefined,
       cover: data.cover,
       date: data.date,
       year: data.year,

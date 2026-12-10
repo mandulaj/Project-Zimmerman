@@ -34,7 +34,6 @@ The file name is the permalink: `cerna-duse-sachalinu.md` → `/clanky/cerna-dus
 ```markdown
 ---
 title: "Černá duše Sachalinu"
-excerpt: "Short teaser shown in lists."
 cover: ../../assets/articles/sachalin/sach2.jpg   # optional, thumbnail in lists
 year: 2009                                         # optional; or `date: 2009-08-15` when known
 order: 2                                           # sort key for undated articles (lower = newer)
@@ -51,6 +50,8 @@ Article body in Markdown. Images live in `src/assets/articles/…` and are refer
 e.g. `![](../../assets/articles/sachalin/sach1.jpg)`, so Astro optimizes them.
 ```
 
+Teasers in lists and link previews are generated from the start of the article text
+(an optional `excerpt:` field overrides it).
 Articles with a `date`/`year` are listed newest first, followed by undated ones by `order`.
 Card colours are assigned from the palette in `src/lib/articles.ts`, counted from the oldest
 article, so adding an article never changes the colours of older ones.

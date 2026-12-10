@@ -1,6 +1,5 @@
 ---
-title: "Pik Komunismu - Expedice Sněžný leopard 2016"
-excerpt: "Vracíme se do Tádžikistánu na Pik Komunismu (7495m). Já i Lukáš jsme již na Pamíru byli, v minulosti se nám povedlo vystoupat na Pik Korženěvské (7150m). Oba bychom se rádi posunuli o krůček blíž titulu Sněžný leopard, proto je cíl výpravy jasný. Všechny síly soustředíme na Komundíru."
+title: "Pik Komunismu – Sněžný leopard"
 date: 2016-10-27
 source:
   name: "Hedvábná stezka"

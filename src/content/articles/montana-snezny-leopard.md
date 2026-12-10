@@ -1,6 +1,5 @@
 ---
-title: "Montana - Sněžný leopard"
-excerpt: "Střecha světa, pamírský uzel, Nebeské hory. Tady se potkávají nejvyšší pohoří. Tian Shan, Karákorám, Kunlun, Hindúkuš a Pamír. Tady žije sněžný leopard. Vzácná šelma se tiše toulá po odlehlých horských údolích, kudy nikdo nechodí. Co by tady taky kdo hledal? Možná snad lovci, nebo hledači křišťálů, pastevec, kterému se zatoulal v horách kůň. Člověk je v těchto končinách persona non grata."
+title: "Lapeni Sněžným leopardem"
 date: 2021-04-25
 source:
   name: "Montana.cz"

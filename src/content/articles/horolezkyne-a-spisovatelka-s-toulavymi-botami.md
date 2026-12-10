@@ -1,6 +1,5 @@
 ---
-title: "Kateřina Mandulová – horolezkyně a spisovatelka s toulavými botami"
-excerpt: "Na stopu jsem pro řidiče advokátka a pro právnickou veřejnost a mé kolegy jsem potrhlá cestovatelka,“ říká o sobě horolezkyně, cestovatelka a spisovatelka Kateřina Mandulová. Potkaly jsme se v kavárně, a přestože jsme se několik let neviděly, uvítal mě vřelý široký úsměv a přátelské obětí. Přesně taková je holka, která sama zdolala napříč celé Rusko až do Vladivostoku. O této cestě napsala knihu Vladivostop. Loni jí vyšla druhá kniha s názvem Jasanové básně."
+title: "Horolezkyně a spisovatelka s toulavými botami"
 year: 2018
 order: 15
 ---

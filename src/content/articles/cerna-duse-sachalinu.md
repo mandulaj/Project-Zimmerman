@@ -1,6 +1,5 @@
 ---
 title: "Černá duše Sachalinu"
-excerpt: "Zmar, beznaděj, prázdnota... našlo by se mnoho slov, kterými lze popsat život na Sachalinu. Nic ale není tak černé, jak se zdá. I tady se lidé nad stakanem vodky a upytlačeným lososem dokážou smát dlouho do noci..."
 cover: ../../assets/articles/sachalin/sach2.jpg
 date: 2010-04-12
 source:

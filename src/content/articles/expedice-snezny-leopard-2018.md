@@ -1,6 +1,5 @@
 ---
-title: "Expedice Sněžný leopard 2018"
-excerpt: "Kde se bere nápad stát se Sněžným leopardem? Tímto prestižním titulem jsou oceňováni horolezci, kteří vystoupí na všechny sedmitisícové vrcholy bývalého Sovětského svazu. Dohromady je jich pět. Chan Tengri, Pik Pobědy leží v pohoří Tian Shan, na trojmezí Kazachstánu, Kyrgyzstánu a Číny. Pik Korženěvské, Pik Komunismu a Pik Lenina jsou významné vrcholy Pamíru, v blízkosti hranice mezi Tádžikistánem a Kyrgyzstánem. Tři z těchto vrcholů už mám v kapse a tajně doufám, že jednou získám slavnou medaili a také se stanu Sněžným leopardem...."
+title: "Expedice Sněžný leopard"
 cover: ../../assets/articles/snezny-leopard/pobeda.jpg
 year: 2018
 order: 1

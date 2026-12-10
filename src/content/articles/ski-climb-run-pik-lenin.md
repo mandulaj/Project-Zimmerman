@@ -1,6 +1,5 @@
 ---
 title: "Ski + Climb + Run = Pik Lenin"
-excerpt: "Pik Lenin má pověst hory, na kterou vyleze každá teta. Nejlehčí sedmitisícovka, „choďák“, sranda kopec, traduje se mezi horolezci. Pro mě je to ale hora, která je součástí slavné horské výzvy Sněžný leopard..."
 date: 2018-09-06
 source:
   name: "Svět outdooru"

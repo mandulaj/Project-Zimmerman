@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { accentFor, articleTime, articleWhen, articleYear, fold, readingMinutes, type ListedArticle } from '../lib/articles';
+import { accentFor, articleTime, articleWhen, articleYear, excerptOf, fold, readingMinutes, type ListedArticle } from '../lib/articles';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -11,7 +11,8 @@ interface Props {
 }
 
 const { item, lang, searchText } = Astro.props;
-const { title, excerpt, cover, featured } = item.entry.data;
+const { title, cover, featured } = item.entry.data;
+const excerpt = excerptOf(item.entry);
 const color = await accentFor(item.entry);
 const when = articleWhen(item.entry, lang);
 const s = t(lang);

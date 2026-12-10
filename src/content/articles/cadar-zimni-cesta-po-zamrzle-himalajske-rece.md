@@ -1,6 +1,5 @@
 ---
-title: "ČADAR – ZIMNÍ CESTA PO ZAMRZLÉ HIMÁLÁJSKÉ ŘECE"
-excerpt: "Okřídlený kůň s nápisem Indian airlines mě přenese přes hory rovnou doprostřed Himaláje kde kraluje paní zima. V Lehu doplním zásoby jídla. Na bazaru nakoupím pytlík campy, sušené meruňky, hrozinky, do kapsy si poskládám čapát a jsem rozhodnutá dalších pár týdnů živořit na Čadaru. Řeka Zanskar v zimě na dva tři měsíce zamrzne a domorodci ji používají jako asi 100 kilometrovou zkratku do zapadlého údolí Zanskar, které je v zimě úplně odříznuté od světa. Tam mě to právě tak dere. Od soutoku s řekou Indus do poslední osady Chilling šlapu pěšky. Vše, co potřebuji k životu na dalších 14 dní si nesu na zádech."
+title: "Čadar – zimní cesta po zamrzlé himálajské řece"
 year: 2006
 order: 16
 ---
