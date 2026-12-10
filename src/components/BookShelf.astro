@@ -18,7 +18,7 @@ const s = t(lang);
     <span class="arrow" style={`--arrow: url(${arrow.src})`}></span>
   </p>
   {BOOKS.map((b) => (
-    <a class="book" href={`${route(lang, 'books')}#${b.id}`}>
+    <a class="book" href={`${route(lang, 'books')}#${b.id}`} data-video-trigger={b.video ? '' : undefined}>
       <Book3D book={b} height="18rem" label={s.books.cover(b.title)} />
       <span class="label">{b.title} →</span>
     </a>

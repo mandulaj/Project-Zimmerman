@@ -1,0 +1,76 @@
+---
+/**
+ * Video that fades in over its container (the nearest `[data-video-book]` element) when the
+ * pointer enters the container's `[data-video-trigger]` element – once per page load. It stays
+ * until it ends or the visitor deliberately closes it (click anywhere, Skip, Esc). Elements with
+ * `data-play` inside the container replay it on demand; arriving via `#<container id>` plays it.
+ */
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  webm: string;
+  mp4: string;
+  lang: Lang;
+}
+const { webm, mp4, lang } = Astro.props;
+---
+
+<div class="video-overlay" aria-hidden="true">
+  <video muted playsinline preload="metadata">
+    <source src={webm} type="video/webm" />
+    <source src={mp4} type="video/mp4" />
+  </video>
+  <button class="skip" type="button" tabindex="-1">{t(lang).books.skip}</button>
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-video-book]').forEach((box) => {
+    const overlay = box.querySelector<HTMLElement>('.video-overlay');
+    const trigger = box.querySelector<HTMLElement>('[data-video-trigger]');
+    if (!overlay) return;
+    const video = overlay.querySelector('video')!;
+    let open = false;
+    let played = false; // hover plays it only once per page load
+
+    const show = () => {
+      if (open) return;
+      open = true;
+      played = true;
+      overlay.classList.add('on');
+      video.currentTime = 0;
+      video.play().catch(() => close());
+    };
+    const close = () => {
+      if (!open) return;
+      open = false;
+      overlay.classList.remove('on');
+      video.pause();
+    };
+
+    trigger?.addEventListener('mouseenter', () => { if (!played && !reduce) show(); });
+    video.addEventListener('ended', close);
+    overlay.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); close(); }); // incl. Skip
+    document.addEventListener('click', (e) => { if (open && !overlay.contains(e.target as Node)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    box.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); show(); }));
+
+    if (box.id && location.hash === `#${box.id}` && !reduce) show();
+  });
+</script>
+
+<style>
+  .video-overlay {
+    position: absolute; inset: 0; z-index: 5; border-radius: inherit; overflow: hidden;
+    background: #fff; cursor: pointer;
+    opacity: 0; visibility: hidden; transform: scale(.985);
+    transition: opacity .5s ease, transform .5s var(--ease), visibility 0s linear .5s;
+  }
+  .video-overlay video { width: 100%; height: 100%; object-fit: contain; }
+  .video-overlay:global(.on) { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease, transform .5s var(--ease); }
+  .skip {
+    position: absolute; right: .75rem; bottom: .75rem; border: 0; cursor: pointer;
+    background: rgba(15, 27, 45, .8); color: #fff; border-radius: 999px; padding: .35rem .9rem;
+    font-family: var(--mono); font-size: .8rem;
+  }
+</style>

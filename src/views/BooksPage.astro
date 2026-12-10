@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Book3D from '../components/Book3D.astro';
+import VideoOverlay from '../components/VideoOverlay.astro';
 import { BOOKS } from '../data/books';
 import { getCsArticles, getTranslations } from '../lib/articles';
 import { SITE } from '../lib/site';
@@ -27,22 +28,14 @@ const related = (ids: string[]) =>
 <Base lang={lang} title={s.books.title} description={s.books.description} alternate={route(otherLang(lang), 'books')}>
   <div class="wrap section">
     <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
-    <h1 class="page-title">{s.books.title}</h1>
+    <h1 class="page-title th">{s.books.title}</h1>
 
     {BOOKS.map((b) => (
-      <article class="panel glass book" id={b.id}>
+      <article class="panel glass book" id={b.id} data-video-book={b.video ? '' : undefined}>
+        {b.video && <VideoOverlay webm={b.video.webm} mp4={b.video.mp4} lang={lang} />}
         <div class="cover-col">
-          <div class="model" data-video-box={b.video ? '' : undefined}>
+          <div class="model" data-video-trigger={b.video ? '' : undefined}>
             <Book3D book={b} height="22rem" label={s.books.cover(b.title)} />
-            {b.video && (
-              <div class="video" aria-hidden="true">
-                <video muted playsinline preload="metadata">
-                  <source src={b.video.webm} type="video/webm" />
-                  <source src={b.video.mp4} type="video/mp4" />
-                </video>
-                <button class="skip" type="button" tabindex="-1">{s.books.skip}</button>
-              </div>
-            )}
           </div>
           {b.video && <button class="btn btn-ghost replay" type="button" data-play>{s.books.playVideo}</button>}
         </div>
@@ -82,35 +75,7 @@ const related = (ids: string[]) =>
   </div>
 </Base>
 
-<script>
-  // The book's video fades in over the cover while hovering it (or after "play"),
-  // and plays once automatically when arriving via the book's link (#vladivostop).
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll<HTMLElement>('[data-video-box]').forEach((box) => {
-    const article = box.closest('article')!;
-    const video = box.querySelector('video')!;
-    let pinned = false; // started by click / arrival: keep playing until it ends or is skipped
 
-    const show = (fromStart: boolean) => {
-      box.classList.add('playing');
-      if (fromStart) video.currentTime = 0;
-      video.play().catch(() => hide());
-    };
-    const hide = () => {
-      pinned = false;
-      box.classList.remove('playing');
-      video.pause();
-    };
-
-    box.addEventListener('mouseenter', () => { if (!reduce) show(video.ended || video.currentTime === 0); });
-    box.addEventListener('mouseleave', () => { if (!pinned) hide(); });
-    video.addEventListener('ended', () => { hide(); video.currentTime = 0; });
-    box.querySelector('.skip')!.addEventListener('click', (e) => { e.stopPropagation(); hide(); });
-    article.querySelector('[data-play]')?.addEventListener('click', () => { pinned = true; show(true); });
-
-    if (location.hash === `#${article.id}` && !reduce) { pinned = true; show(true); }
-  });
-</script>
 
 <style>
   .page-title { margin-top: .5rem; }
@@ -121,19 +86,7 @@ const related = (ids: string[]) =>
   .cover-col { display: grid; gap: 1.5rem; justify-items: center; padding-top: 1rem; }
   .model { position: relative; perspective: 1400px; display: grid; place-items: center; min-height: 22rem; width: 100%; }
 
-  .video {
-    position: absolute; inset: -.75rem; z-index: 5; border-radius: 1rem; overflow: hidden;
-    background: #fff; box-shadow: var(--shadow);
-    opacity: 0; pointer-events: none; transform: scale(.97);
-    transition: opacity .45s ease, transform .45s var(--ease);
-  }
-  .video video { width: 100%; height: 100%; object-fit: contain; }
-  .playing .video { opacity: 1; pointer-events: auto; transform: none; }
-  .skip {
-    position: absolute; right: .6rem; bottom: .6rem; border: 0; cursor: pointer;
-    background: rgba(15, 27, 45, .8); color: #fff; border-radius: 999px; padding: .3rem .8rem;
-    font-family: var(--mono); font-size: .8rem;
-  }
+  .book { position: relative; }
 
   .replay { font-size: .85rem; }
   .kicker { text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 .25rem; font-size: .85rem; }
@@ -146,7 +99,7 @@ const related = (ids: string[]) =>
   .links { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: .5rem; }
   .related { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--divider); }
   .related h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .5rem; }
-  .related ul { margin: 0; padding-left: 1.1rem; }
+  .related ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; justify-items: start; }
   .author h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
   @media (max-width: 800px) {
     .book { grid-template-columns: 1fr; }
