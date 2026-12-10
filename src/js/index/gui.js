@@ -145,7 +145,7 @@ var GUI_module = (function($) {
 
   GUI.prototype.showThanks = function() {
     this.resetForm();
-    $(".contact-msg-row").html('<div class="alert alert-success alert-dimissible fade in"><button type="button" data-dismiss="alert" aria-label="Close" class="close"><span aria-hidden="true">×</span></button><h4>Hurá!</h4><p>Vše se podařilo. Děkuji za vaši zprávu.</p></div>');
+    $(".contact-msg-row").html('<div class="alert alert-success alert-dimissible fade in"><button type="button" data-dismiss="alert" aria-label="Close" class="close"><span aria-hidden="true">×</span></button><h4>Hurá!</h4><p>Děkuji za vaši zprávu.</p></div>');
     setTimeout(function () {
       $(".contact-msg-row > div").alert('close');
     },10000);
@@ -154,6 +154,11 @@ var GUI_module = (function($) {
   GUI.prototype.showSendError = function(msg) {
     if(msg === "missing value") {
       $(".contact-msg-row").html('<div class="alert alert-danger alert-dimissible fade in"><button type="button" data-dismiss="alert" aria-label="Close" class="close"><span aria-hidden="true">×</span></button><h4>Ouha!</h4><p>Při odesílání se stala chyba. Prosím zkontrolujte zda máte vše vyplněno a zkuste to znovu.</p></div>');
+      setTimeout(function () {
+        $(".contact-msg-row > div").alert('close');
+      },10000);
+    } else {
+      $(".contact-msg-row").html('<div class="alert alert-danger alert-dimissible fade in"><button type="button" data-dismiss="alert" aria-label="Close" class="close"><span aria-hidden="true">×</span></button><h4>Ouha!</h4><p>Zprávu se nepodařilo odeslat. Zkuste to prosím později.</p></div>');
       setTimeout(function () {
         $(".contact-msg-row > div").alert('close');
       },10000);
