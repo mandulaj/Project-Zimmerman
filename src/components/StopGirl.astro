@@ -2,7 +2,8 @@
 /**
  * The little hitchhiker from the Vladivostop cover, floating in the bottom-right side margin
  * on wide screens. She stands still and now and then sticks her thumb out (the animation
- * plays once each time); hovering or clicking her makes her do it right away. The animation is only
+ * plays once each time); hovering or clicking her makes her do it right away, and clicking
+ * scrolls to the contact section. The animation is only
  * fetched on screens wide enough to show her.
  * public/img/stop-girl.webp is a play-once animated WebP (6.2 s), stop-girl-still.webp its first frame.
  */
@@ -16,6 +17,14 @@
   const girl = document.querySelector<HTMLButtonElement>('.stop-girl');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = window.matchMedia('(min-width: 1360px)'); // keep in sync with the CSS below
+
+  // Clicking her takes you to the contact section.
+  girl?.addEventListener('click', () => {
+    const contact = document.getElementById('kontakt');
+    if (!contact) return;
+    contact.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', '#kontakt');
+  });
 
   if (girl && !reduce) {
     const img = girl.querySelector('img')!;

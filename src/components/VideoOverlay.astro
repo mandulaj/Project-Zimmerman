@@ -16,10 +16,14 @@ const { webm, mp4, lang } = Astro.props;
 ---
 
 <div class="video-overlay" aria-hidden="true">
-  <video muted playsinline preload="metadata">
+  <video playsinline preload="metadata">
     <source src={webm} type="video/webm" />
     <source src={mp4} type="video/mp4" />
   </video>
+  <button class="sound" type="button" tabindex="-1" hidden aria-label={t(lang).books.soundOn} title={t(lang).books.soundOn}>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+    <span>{t(lang).books.soundOn}</span>
+  </button>
   <button class="skip" type="button" tabindex="-1">{t(lang).books.skip}</button>
 </div>
 
@@ -30,6 +34,7 @@ const { webm, mp4, lang } = Astro.props;
     const trigger = box.querySelector<HTMLElement>('[data-video-trigger]');
     if (!overlay) return;
     const video = overlay.querySelector('video')!;
+    const sound = overlay.querySelector<HTMLButtonElement>('.sound')!;
     let open = false;
     let played = false; // hover plays it only once per page load
 
@@ -37,19 +42,35 @@ const { webm, mp4, lang } = Astro.props;
       if (open) return;
       open = true;
       played = true;
+      overlay.classList.remove('fading');
       overlay.classList.add('on');
       video.currentTime = 0;
-      video.play().catch(() => close());
+      // Try with sound; browsers block that until the visitor has interacted with the page,
+      // in which case play muted and offer a button to turn the sound on.
+      video.muted = false;
+      sound.hidden = true;
+      video.play().catch((err: DOMException) => {
+        if (err.name !== 'NotAllowedError') return close();
+        video.muted = true;
+        sound.hidden = false;
+        video.play().catch(() => close());
+      });
     };
     const close = () => {
       if (!open) return;
       open = false;
-      overlay.classList.remove('on');
+      overlay.classList.remove('on', 'fading');
       video.pause();
     };
 
     trigger?.addEventListener('mouseenter', () => { if (!played && !reduce) show(); });
+    // 6 s before the end the picture fades out (quickly, 1 s) while the soundtrack plays to the end.
+    const FADE_S = 6;
+    video.addEventListener('timeupdate', () => {
+      if (open && video.duration && video.duration - video.currentTime <= FADE_S) overlay.classList.add('fading');
+    });
     video.addEventListener('ended', close);
+    sound.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); video.muted = false; sound.hidden = true; });
     overlay.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); close(); }); // incl. Skip
     document.addEventListener('click', (e) => { if (open && !overlay.contains(e.target as Node)) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
@@ -68,9 +89,14 @@ const { webm, mp4, lang } = Astro.props;
   }
   .video-overlay video { width: 100%; height: 100%; object-fit: contain; }
   .video-overlay:global(.on) { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease, transform .5s var(--ease); }
-  .skip {
-    position: absolute; right: .75rem; bottom: .75rem; border: 0; cursor: pointer;
+  /* last seconds: picture fades away (sound keeps playing), clicks go through to the page */
+  .video-overlay:global(.on.fading) { opacity: 0; pointer-events: none; transition: opacity 1s ease; }
+  .skip, .sound {
+    position: absolute; bottom: .75rem; border: 0; cursor: pointer;
     background: rgba(15, 27, 45, .8); color: #fff; border-radius: 999px; padding: .35rem .9rem;
     font-family: var(--mono); font-size: .8rem;
   }
+  .skip { right: .75rem; }
+  .sound { left: .75rem; display: inline-flex; align-items: center; gap: .4rem; }
+  .sound[hidden] { display: none; }
 </style>

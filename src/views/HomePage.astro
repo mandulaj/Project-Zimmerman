@@ -31,6 +31,8 @@ const CV_ARTICLES: Record<string, string[]> = {
   '2009': ['stopem-do-vladivostoku', 'cerna-duse-sachalinu', 'mantry-v-cervenem'],
   '2014': ['srdcova-sedma-pik-korzenevska-7105-m'],
   '2016': ['pik-komunismu-expedice-snezny-leopard-2016'],
+  '2018': ['ski-climb-run-pik-lenin'],
+  '2019': ['clanek-forbes', 'rozhovor-pro-rab'],
 };
 const csById = new Map((await getCsArticles()).map((a) => [a.id, a]));
 const translations = await getTranslations();
@@ -43,7 +45,7 @@ const cvLinks = (year: string) =>
   });
 ---
 
-<Base lang={lang} alternate={route(otherLang(lang), 'home')}>
+<Base lang={lang} alternate={route(otherLang(lang), 'home')} heroBrand>
   <section class="hero">
     <Image src={panorama} alt="" class="hero-bg" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
     <div class="hero-inner wrap">

@@ -78,4 +78,6 @@ Covers, descriptions (CS/EN), ISBN, Kosmas links and related articles for `/kniz
 
 ### Site settings – `src/lib/site.ts`
 
-Facebook link, contact form endpoint (Formspree) and Google Analytics ID.
+Facebook and LinkedIn links, Google Analytics ID, EchoThread comments and the contact form's
+Web3Forms access key (get or rotate it on https://web3forms.com; messages go to the inbox the key
+was created for).

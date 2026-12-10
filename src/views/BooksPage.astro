@@ -45,7 +45,7 @@ const related = (ids: string[]) =>
           <p class="lead">{b.subtitle[lang]}</p>
           {b.description[lang].map((p) => <p>{p}</p>)}
           <dl class="facts mono">
-            <div><dt>ISBN</dt><dd>{b.isbn}</dd></div>
+            {/* ISBN hidden for now: <div><dt>ISBN</dt><dd>{b.isbn}</dd></div> */}
             <div><dt>{s.books.pages}</dt><dd>{b.pages}</dd></div>
             {b.illustrator && <div><dt>{s.books.illustrations}</dt><dd>{b.illustrator}</dd></div>}
           </dl>
