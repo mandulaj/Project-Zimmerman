@@ -1,0 +1,95 @@
+---
+/** Horizontally scrolling photo strip that advances on its own every few seconds. */
+import { Image, getImage } from 'astro:assets';
+import type { Photo } from '../lib/gallery';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  photos: Photo[];
+  lang: Lang;
+  /** Milliseconds between automatic steps. */
+  interval?: number;
+}
+
+const { photos, lang, interval = 5000 } = Astro.props;
+const s = t(lang).lightbox;
+const items = await Promise.all(
+  photos.map(async (p) => ({
+    ...p,
+    full: (await getImage({ src: p.image, width: Math.min(p.image.width, 2000), format: 'webp' })).src,
+  })),
+);
+---
+
+<div class="carousel" data-carousel data-interval={interval}>
+  <div class="track" data-lightbox="a.slide" tabindex="0" aria-label={t(lang).gallery.title}>
+    {items.map((p, i) => (
+      <a class="slide photo-tile" href={p.full} data-caption={p.title} data-date={String(p.year)}>
+        <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[480, 960]} sizes="(max-width: 700px) 85vw, 34rem" loading={i < 3 ? 'eager' : 'lazy'} />
+        <span class="caption"><span>{p.title}</span><span>{p.year}</span></span>
+      </a>
+    ))}
+  </div>
+  <button class="nav prev" type="button" aria-label={s.prev}>‹</button>
+  <button class="nav next" type="button" aria-label={s.next}>›</button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.track')!;
+    const slides = [...track.querySelectorAll<HTMLElement>('.slide')];
+    const interval = Number(root.dataset.interval) || 5000;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const current = () => {
+      const x = track.scrollLeft;
+      let best = 0;
+      slides.forEach((s, i) => { if (Math.abs(s.offsetLeft - track.offsetLeft - x) < Math.abs(slides[best].offsetLeft - track.offsetLeft - x)) best = i; });
+      return best;
+    };
+    const go = (i: number) => {
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      const target = i >= slides.length || (i > current() && atEnd) ? 0 : (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[target].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    };
+
+    root.querySelector('.prev')!.addEventListener('click', () => go(current() - 1));
+    root.querySelector('.next')!.addEventListener('click', () => go(current() + 1));
+
+    if (reduce) return;
+    let paused = false;
+    let visible = false;
+    root.addEventListener('mouseenter', () => (paused = true));
+    root.addEventListener('mouseleave', () => (paused = false));
+    root.addEventListener('focusin', () => (paused = true));
+    root.addEventListener('focusout', () => (paused = false));
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 }).observe(root);
+    setInterval(() => {
+      if (!paused && visible && !document.hidden && !document.querySelector('dialog[open]')) go(current() + 1);
+    }, interval);
+  });
+</script>
+
+<style>
+  .carousel { position: relative; }
+  .track {
+    display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none; padding: .25rem 0 .75rem; outline: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 clamp(15rem, 44%, 34rem); scroll-snap-align: start; }
+  .slide :global(img) { aspect-ratio: 3 / 2; }
+  .nav {
+    position: absolute; top: 50%; translate: 0 -60%; z-index: 2;
+    width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--panel-bg); color: var(--text); box-shadow: var(--shadow); font-size: 1.6rem; line-height: 1;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .nav:hover { background: var(--card-hover); }
+  .prev { left: -.75rem; }
+  .next { right: -.75rem; }
+  @media (max-width: 700px) {
+    .slide { flex-basis: 85%; }
+    .nav { display: none; }
+  }
+</style>

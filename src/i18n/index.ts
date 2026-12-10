@@ -1,0 +1,251 @@
+export const LANGS = ['cs', 'en'] as const;
+export type Lang = (typeof LANGS)[number];
+export const DEFAULT_LANG: Lang = 'cs';
+
+/** Route prefixes per language. Keep in sync with the files in src/pages. */
+export const ROUTES = {
+  home: { cs: '/', en: '/en' },
+  articles: { cs: '/clanky', en: '/en/articles' },
+  gallery: { cs: '/galerie', en: '/en/gallery' },
+  books: { cs: '/knizky', en: '/en/books' },
+} as const;
+export type RouteKey = keyof typeof ROUTES;
+
+/** Build a localized path, e.g. route('en', 'articles', 'slug') -> /en/articles/slug */
+export function route(lang: Lang, key: RouteKey, ...rest: (string | number)[]): string {
+  const base = ROUTES[key][lang];
+  const tail = rest.map(String).filter(Boolean).join('/');
+  if (!tail) return base;
+  return `${base === '/' ? '' : base}/${tail}`;
+}
+
+/** Same route in the other language (for routes that exist in both). */
+export function otherLang(lang: Lang): Lang {
+  return lang === 'cs' ? 'en' : 'cs';
+}
+
+export const LOCALE: Record<Lang, string> = { cs: 'cs-CZ', en: 'en-GB' };
+
+export const ui = {
+  cs: {
+    nav: { books: 'Knížky', about: 'O mně', gallery: 'Galerie', articles: 'Články', contact: 'Kontakt' },
+    skip: 'Přeskočit na obsah',
+    menu: 'Menu',
+    mainNav: 'Hlavní navigace',
+    themeToggle: 'Přepnout světlý / tmavý režim',
+    langSwitch: 'English',
+    langSwitchLabel: 'Switch to English',
+    tagline: 'Horalka, cestovatelka a spisovatelka',
+    description: 'Horalka, nezávislá cestovatelka a autorka knih Vladivostop a Jasanové básně.',
+    home: 'Domů',
+    back: 'Zpět',
+    readMin: (n: number) => `~${n} min čtení`,
+    portrait: 'Portrét',
+    booksNote: 'Tohle jsou moje knížky',
+    about: {
+      title: 'O mně',
+      text:
+        'Jsem horalka a nezávislá cestovatelka. Na cestách po světě jsem strávila více než tři roky života. Lezla jsem na vysoké hory v Tian Shanu, na Pamíru, v Cordillerách, ve východním Tibetu. Stopem jsem procestovala Sibiř a Dálný východ, americký divoký západ, jihoamerické Altiplano i poušť Atakama, tibetskou náhorní plošinu, pákistánský Karakoram, kazašskou step i gruzínsko-turecké pohraničí. Často křižuji Evropu, proto i Vás si někdy možná stopnu na evropských dálnicích.',
+      cvTitle: 'Cestovatelské curriculum vitae',
+      cv: [
+        ['1997', 'Cesta na koloběžce z Valašska do Slovenského ráje'],
+        ['2000', 'USA – stopem po americkém Západě'],
+        ['2001', 'Pákistán – první cesta na Východ po zemi stopem přes Turecko, Irán, Pákistán'],
+        ['2002', 'Jižní Amerika – první samostatná výprava do hor Peru, Bolívie a Ekvádoru'],
+        ['2003–2004', 'Asie – druhá cesta po zemi do Asie přes Rusko, Střední Asii, pak dále stopem přes Tibet, Nepál, Indii, Pákistán, Irán a Turecko'],
+        ['2006', 'Indie – cesta po zamrzlé řece Zanskar v Ladaku (Čadar)'],
+        ['2008', 'Gruzie – stopem v zemi ve válečném stavu'],
+        ['2009', 'Rusko a Čína – stopem z Třebíče do Vladivostoku a horolezecká expedice ve východním Tibetu na Lamo She'],
+        ['2010', 'Indie – cesta k prameni řeky Gangy a Jamuny'],
+        ['2011', 'Kazachstán – výstup na Chan Tengri'],
+        ['2012', 'Pákistán – přechod ledovce Biafo Hispar v Karakoramu'],
+        ['2013', 'Chile, Argentina – výstup na Aconcaguu'],
+        ['2014', 'Tádžikistán – expedice na Pik Korženěvská'],
+        ['2016', 'Tádžikistán – expedice na Pik Komunismu'],
+        ['2017', 'Kyrgyzstán – expedice na Chan Tengri'],
+      ] as [string, string][],
+    },
+    gallery: {
+      title: 'Galerie',
+      all: 'Vše',
+      more: 'Celá galerie →',
+      intro: 'Fotografie z cest a hor. Kliknutím fotku zvětšíte, šipkami listujete.',
+      byYear: 'Procházet podle roku',
+      description: 'Fotografie z cest a hor – Tibet, Pamír, Sibiř, Andy a další.',
+    },
+    articles: {
+      title: 'Články',
+      more: 'Všechny články →',
+      intro: 'Reportáže z hor a cest, rozhovory a zápisky.',
+      search: 'Hledat v článcích',
+      searchPlaceholder: 'Hledat… (např. Pamír, lyže, Sachalin)',
+      empty: 'Nic nenalezeno.',
+      newer: '← Novější',
+      older: 'Starší →',
+      pager: 'Další články',
+      originally: 'Původně vyšlo na',
+      byYear: 'Procházet podle roku',
+      all: 'Vše',
+      undated: 'Bez data',
+      sort: 'Řadit',
+      sortDate: 'Od nejnovějších',
+      sortAz: 'A–Z',
+      sortFeatured: 'Doporučené',
+      view: 'Zobrazení',
+      viewList: 'Seznam',
+      viewGrid: 'Mřížka',
+      featured: 'Doporučujeme',
+      onlyCzech: 'CZ',
+      onlyCzechNote: '',
+      description: 'Články, reportáže a rozhovory Kateřiny Mandulové z hor a cest.',
+    },
+    contact: {
+      title: 'Kontakt',
+      name: 'Jméno',
+      email: 'E-mail',
+      message: 'Zpráva',
+      send: 'Odeslat',
+      sending: 'Odesílám…',
+      ok: 'Hurá! Děkuji za vaši zprávu.',
+      error: 'Zprávu se nepodařilo odeslat. Zkuste to prosím později.',
+      elsewhere: 'Napište mi zprávu, nebo mě najdete na Facebooku:',
+    },
+    books: {
+      title: 'Knížky',
+      kicker: 'Kniha',
+      description: 'Knihy Kateřiny Mandulové: Vladivostop a Jasanové básně.',
+      buy: 'Koupit na Kosmas.cz',
+      soldOut: 'Na Kosmasu je momentálně rozebráno – zkuste se mi ozvat.',
+      playVideo: '↻ Přehrát video',
+      skip: 'Přeskočit ›',
+      introVideo: 'Úvodní video',
+      pages: 'stran',
+      illustrations: 'Ilustrace',
+      sample: 'Ukázka',
+      related: 'Související',
+      contactAuthor: 'Napsat autorce',
+      authorTitle: 'O autorce',
+      author:
+        'právnička, horalka a nezávislá cestovatelka. Na cestách strávila více než tři roky života. Stopem procestovala Sibiř a Dálný východ, americký divoký západ, jihoamerické Altiplano i poušť Atakama, tibetskou náhorní plošinu, pákistánský Karakoram, kazašskou step i gruzínsko-turecké pohraničí. Často křižuje Evropu, proto i Vás si někdy může stopnout na evropských dálnicích.',
+      cover: (t: string) => `Obálka knihy ${t}`,
+    },
+    lightbox: { label: 'Fotografie', prev: 'Předchozí', next: 'Další', close: 'Zavřít' },
+    notFound: {
+      title: 'Stránka nenalezena',
+      heading: 'Tady nic není',
+      text: 'Tahle stránka se asi ztratila někde na Sibiři. Zkuste to z domovské stránky.',
+    },
+  },
+  en: {
+    nav: { books: 'Books', about: 'About', gallery: 'Gallery', articles: 'Articles', contact: 'Contact' },
+    skip: 'Skip to content',
+    menu: 'Menu',
+    mainNav: 'Main navigation',
+    themeToggle: 'Toggle light / dark mode',
+    langSwitch: 'Česky',
+    langSwitchLabel: 'Přepnout do češtiny',
+    tagline: 'Mountaineer, traveller and writer',
+    description: 'Mountaineer, independent traveller and author of the books Vladivostop and Jasanové básně.',
+    home: 'Home',
+    back: 'Back',
+    readMin: (n: number) => `~${n} min read`,
+    portrait: 'Portrait',
+    booksNote: 'These are my books',
+    about: {
+      title: 'About me',
+      text:
+        "I'm a mountain person and an independent traveller. I have spent more than three years of my life travelling the world. I have climbed high mountains in the Tian Shan, the Pamirs, the Cordilleras and eastern Tibet. I have hitchhiked across Siberia and the Russian Far East, the American Wild West, the South American Altiplano and the Atacama Desert, the Tibetan Plateau, the Karakoram in Pakistan, the Kazakh steppe and the Georgian–Turkish borderlands. I often criss-cross Europe, so one day I might be thumbing a ride from you on a European motorway.",
+      cvTitle: 'Travel curriculum vitae',
+      cv: [
+        ['1997', 'A kick-scooter trip from Wallachia to the Slovak Paradise'],
+        ['2000', 'USA – hitchhiking across the American West'],
+        ['2001', 'Pakistan – first overland trip to the East, hitchhiking through Turkey, Iran and Pakistan'],
+        ['2002', 'South America – first solo expedition to the mountains of Peru, Bolivia and Ecuador'],
+        ['2003–2004', 'Asia – second overland trip to Asia via Russia and Central Asia, then hitchhiking through Tibet, Nepal, India, Pakistan, Iran and Turkey'],
+        ['2006', 'India – a journey along the frozen Zanskar River in Ladakh (the Chadar)'],
+        ['2008', 'Georgia – hitchhiking through a country at war'],
+        ['2009', 'Russia and China – hitchhiking from Třebíč to Vladivostok and a climbing expedition to Lamo She in eastern Tibet'],
+        ['2010', 'India – a journey to the sources of the Ganges and the Yamuna'],
+        ['2011', 'Kazakhstan – ascent of Khan Tengri'],
+        ['2012', 'Pakistan – crossing the Biafo–Hispar glaciers in the Karakoram'],
+        ['2013', 'Chile, Argentina – ascent of Aconcagua'],
+        ['2014', 'Tajikistan – expedition to Peak Korzhenevskaya'],
+        ['2016', 'Tajikistan – expedition to Peak Communism'],
+        ['2017', 'Kyrgyzstan – expedition to Khan Tengri'],
+      ] as [string, string][],
+    },
+    gallery: {
+      title: 'Gallery',
+      all: 'All',
+      more: 'Full gallery →',
+      intro: 'Photographs from journeys and mountains. Click a photo to enlarge it, use the arrow keys to browse.',
+      byYear: 'Browse by year',
+      description: 'Photographs from journeys and mountains – Tibet, the Pamirs, Siberia, the Andes and more.',
+    },
+    articles: {
+      title: 'Articles',
+      more: 'All articles →',
+      intro: 'Reports from the mountains and the road, interviews and notes.',
+      search: 'Search articles',
+      searchPlaceholder: 'Search… (e.g. Pamir, skis, Sakhalin)',
+      empty: 'Nothing found.',
+      newer: '← Newer',
+      older: 'Older →',
+      pager: 'More articles',
+      originally: 'Originally published by',
+      byYear: 'Browse by year',
+      all: 'All',
+      undated: 'Undated',
+      sort: 'Sort',
+      sortDate: 'Newest first',
+      sortAz: 'A–Z',
+      sortFeatured: 'Featured',
+      view: 'View',
+      viewList: 'List',
+      viewGrid: 'Grid',
+      featured: 'Featured',
+      onlyCzech: 'Czech only',
+      onlyCzechNote: 'Articles marked “Czech only” have not been translated yet.',
+      description: 'Articles, reports and interviews by Kateřina Mandulová from the mountains and the road.',
+    },
+    contact: {
+      title: 'Contact',
+      name: 'Name',
+      email: 'Email',
+      message: 'Message',
+      send: 'Send',
+      sending: 'Sending…',
+      ok: 'Thank you for your message!',
+      error: 'The message could not be sent. Please try again later.',
+      elsewhere: 'Send me a message, or find me on Facebook:',
+    },
+    books: {
+      title: 'Books',
+      kicker: 'Book',
+      description: 'Books by Kateřina Mandulová: Vladivostop and Jasanové básně (Ash-Wood Poems).',
+      buy: 'Buy at Kosmas.cz',
+      soldOut: 'Currently sold out at Kosmas – feel free to get in touch.',
+      playVideo: '↻ Play video',
+      skip: 'Skip ›',
+      introVideo: 'Intro video',
+      pages: 'pages',
+      illustrations: 'Illustrations',
+      sample: 'Sample',
+      related: 'Related',
+      contactAuthor: 'Contact the author',
+      authorTitle: 'About the author',
+      author:
+        'lawyer, mountaineer and independent traveller. She has spent more than three years of her life on the road, hitchhiking across Siberia and the Russian Far East, the American Wild West, the South American Altiplano and the Atacama Desert, the Tibetan Plateau, the Karakoram, the Kazakh steppe and the Georgian–Turkish borderlands. She often criss-crosses Europe, so she might one day be thumbing a ride from you.',
+      cover: (t: string) => `Cover of the book ${t}`,
+    },
+    lightbox: { label: 'Photo', prev: 'Previous', next: 'Next', close: 'Close' },
+    notFound: {
+      title: 'Page not found',
+      heading: 'Nothing here',
+      text: 'This page probably got lost somewhere in Siberia. Try again from the home page.',
+    },
+  },
+} as const;
+
+export type UI = (typeof ui)[Lang];
+export const t = (lang: Lang): UI => ui[lang] as UI;

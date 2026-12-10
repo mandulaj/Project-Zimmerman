@@ -1,0 +1,78 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { accentFor, articleWhen, readingMinutes, type AnyArticle } from '../lib/articles';
+import { t, route, type Lang } from '../i18n';
+
+export interface Neighbour {
+  title: string;
+  href: string;
+}
+
+interface Props {
+  lang: Lang;
+  article: AnyArticle;
+  /** URL of the same article in the other language, if translated. */
+  alternate?: string;
+  newer?: Neighbour;
+  older?: Neighbour;
+}
+
+const { lang, article, alternate, newer, older } = Astro.props;
+const s = t(lang);
+const { title, excerpt, cover, tags, source } = article.data;
+const color = await accentFor(article);
+const when = articleWhen(article, lang);
+const { Content } = await render(article);
+const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
+---
+
+<Base lang={lang} title={title} description={excerpt} image={ogImage} alternate={alternate}>
+  <div class="wrap-narrow section">
+    <a class="back glass" href={route(lang, 'articles')}>← {s.articles.title}</a>
+    <article class="panel glass" style={`--article-accent: ${color}`}>
+      <header>
+        <h1>{title}</h1>
+        <p class="meta">
+          {when && <time datetime={when.iso}>{when.label}</time>}
+          {when && <span aria-hidden="true"> · </span>}
+          <span>{s.readMin(readingMinutes(article.body))}</span>
+        </p>
+        {source && (
+          <p class="meta source">
+            {s.articles.originally} <a href={source.url} rel="noopener">{source.name} ↗</a>
+          </p>
+        )}
+        {tags.length > 0 && (
+          <ul class="chips">{tags.map((tag) => <li><a class="chip" href={`${route(lang, 'articles')}?q=${encodeURIComponent(tag)}`}>{tag}</a></li>)}</ul>
+        )}
+      </header>
+      <div class="prose" data-lightbox="img">
+        <Content />
+      </div>
+    </article>
+
+    {(newer || older) && (
+      <nav class="pager" aria-label={s.articles.pager}>
+        {newer ? <a class="glass" href={newer.href}><span class="meta">{s.articles.newer}</span><span>{newer.title}</span></a> : <span />}
+        {older ? <a class="glass older" href={older.href}><span class="meta">{s.articles.older}</span><span>{older.title}</span></a> : <span />}
+      </nav>
+    )}
+  </div>
+</Base>
+
+<style>
+  article { border-top: 6px solid var(--article-accent, var(--accent)); }
+  header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }
+  header .chips { margin-top: .75rem; }
+  .source { margin-top: -.5rem; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .pager a {
+    display: grid; gap: .25rem; padding: 1rem 1.25rem; border-radius: 1rem;
+    text-decoration: none; color: var(--text); font-weight: 600;
+  }
+  .pager a:hover { background: var(--card-hover); }
+  .pager .older { text-align: right; }
+  @media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .older { text-align: left; } }
+</style>

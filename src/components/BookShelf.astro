@@ -1,0 +1,46 @@
+---
+/** Home-page shelf: the books as 3D models linking to the books page. */
+import Book3D from './Book3D.astro';
+import { BOOKS } from '../data/books';
+import { t, route, type Lang } from '../i18n';
+import arrow from '../assets/arrow.svg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<div class="shelf">
+  <p class="note" aria-hidden="true">
+    <span>{s.booksNote}</span>
+    <span class="arrow" style={`--arrow: url(${arrow.src})`}></span>
+  </p>
+  {BOOKS.map((b) => (
+    <a class="book" href={`${route(lang, 'books')}#${b.id}`}>
+      <Book3D book={b} height="18rem" label={s.books.cover(b.title)} />
+      <span class="label">{b.title} →</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .shelf {
+    display: grid; grid-template-columns: 12rem repeat(2, minmax(0, 1fr)); gap: 2rem;
+    align-items: end; justify-items: center;
+  }
+  .note { margin: 0; align-self: center; transform: rotate(-6deg); font-family: var(--hand); font-size: 1.9rem; line-height: 1.3; color: var(--accent); }
+  .arrow {
+    display: block; width: 7rem; height: 9rem; margin: .5rem 0 0 auto; background: currentColor;
+    -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+  }
+  .book { display: grid; justify-items: center; gap: 1.25rem; text-decoration: none; color: var(--accent); perspective: 1400px; }
+  .label { font-family: var(--mono); font-weight: 600; }
+  @media (max-width: 860px) {
+    .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .note { display: none; }
+    .book :global(.book-3d) { --h: 13rem !important; }
+  }
+  @media (max-width: 480px) { .shelf { grid-template-columns: 1fr; } }
+</style>

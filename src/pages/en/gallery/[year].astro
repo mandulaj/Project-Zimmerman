@@ -1,0 +1,10 @@
+---
+import GalleryPage from '../../../views/GalleryPage.astro';
+import { getPhotos, getYears } from '../../../lib/gallery';
+
+export function getStaticPaths() {
+  return getYears(getPhotos()).map((year) => ({ params: { year: String(year) } }));
+}
+---
+
+<GalleryPage lang="en" year={Number(Astro.params.year)} />

@@ -1,0 +1,94 @@
+---
+/**
+ * Horizontal year timeline (oldest → newest).
+ * With `hrefFor` the nodes are links (separate pages); without it they are
+ * buttons carrying `data-year` for client-side filtering (see ArticlesPage).
+ */
+interface Props {
+  years: (number | string)[];
+  /** Currently selected year; undefined = "all". */
+  current?: number | string;
+  allLabel: string;
+  label: string;
+  allHref?: string;
+  hrefFor?: (year: number | string) => string;
+  /** Display text per year (defaults to the year itself). */
+  labelFor?: (year: number | string) => string;
+}
+
+const { years, current, allLabel, label, allHref, hrefFor, labelFor = (y) => String(y) } = Astro.props;
+const links = Boolean(hrefFor);
+---
+
+<nav class="timeline" aria-label={label} data-timeline>
+  {links ? (
+    <a class="all" href={allHref} aria-current={current === undefined ? 'page' : undefined}>{allLabel}</a>
+  ) : (
+    <button class="all" type="button" data-year="" aria-pressed={current === undefined ? 'true' : 'false'}>{allLabel}</button>
+  )}
+  <ol>
+    {years.map((y) => (
+      <li>
+        {links ? (
+          <a class="node" href={hrefFor!(y)} aria-current={y === current ? 'page' : undefined}>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="y">{labelFor(y)}</span>
+          </a>
+        ) : (
+          <button class="node" type="button" data-year={String(y)} aria-pressed={y === current ? 'true' : 'false'}>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="y">{labelFor(y)}</span>
+          </button>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script>
+  // Keep the selected year in view on narrow screens.
+  document
+    .querySelector('[data-timeline] [aria-current="page"], [data-timeline] .node[aria-pressed="true"]')
+    ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+</script>
+
+<style>
+  .timeline {
+    display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem;
+    overflow-x: auto; scrollbar-width: thin; padding: .5rem .25rem .35rem; /* room for the hover/active ring */
+  }
+  .all {
+    flex-shrink: 0; font-family: var(--mono); font-size: .9rem; font-weight: 600; text-decoration: none;
+    color: var(--text); background: var(--chip-bg); border: 0; border-radius: 999px; padding: .35rem .9rem; cursor: pointer;
+  }
+  .all:hover { background: var(--chip-hover); }
+  .all[aria-current='page'], .all[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+
+  ol {
+    position: relative; display: flex; flex: 1; justify-content: space-between; gap: .5rem;
+    margin: 0; padding: 0; list-style: none; min-width: max-content;
+  }
+  ol::before {
+    content: ''; position: absolute; left: .5rem; right: .5rem; top: .5rem; height: 2px;
+    background: var(--divider); border-radius: 2px;
+  }
+  li { position: relative; }
+  .node {
+    display: grid; justify-items: center; gap: .15rem; padding: 0 .35rem;
+    background: none; border: 0; cursor: pointer;
+    text-decoration: none; color: var(--muted); font-family: var(--mono);
+  }
+  .dot {
+    width: 1.1rem; height: 1.1rem; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--muted);
+    transition: transform .2s var(--ease), background .2s, border-color .2s;
+  }
+  .y { font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .node:hover { color: var(--text); }
+  .node:hover .dot { transform: scale(1.2); border-color: var(--accent); }
+  .node[aria-current='page'], .node[aria-pressed='true'] { color: var(--accent); }
+  .node[aria-current='page'] .dot, .node[aria-pressed='true'] .dot {
+    background: var(--accent); border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent), transparent 75%);
+  }
+</style>

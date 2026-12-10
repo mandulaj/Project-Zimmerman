@@ -1,0 +1,79 @@
+---
+import { SITE } from '../lib/site';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const c = t(Astro.props.lang).contact;
+---
+
+<form class="contact" action={SITE.formspree} method="POST" data-contact data-sending={c.sending} data-ok={c.ok} data-error={c.error}>
+  <div class="row">
+    <label>
+      <span>{c.name}</span>
+      <input type="text" name="Jméno" autocomplete="name" required />
+    </label>
+    <label>
+      <span>{c.email}</span>
+      <input type="email" name="_replyto" autocomplete="email" required />
+    </label>
+  </div>
+  <label>
+    <span>{c.message}</span>
+    <textarea name="Zpráva" rows="6" required></textarea>
+  </label>
+  <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+  <div class="actions">
+    <button class="btn" type="submit">{c.send}</button>
+    <p class="status" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-contact]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      status.textContent = form.dataset.sending ?? '';
+      status.dataset.state = '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || (data.ok === undefined && !data.success)) throw new Error('send failed');
+        form.reset();
+        status.textContent = form.dataset.ok ?? '';
+        status.dataset.state = 'ok';
+      } catch {
+        status.textContent = form.dataset.error ?? '';
+        status.dataset.state = 'error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact { display: grid; gap: 1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  label { display: grid; gap: .35rem; }
+  label span { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  input, textarea {
+    width: 100%; padding: .75rem .9rem; border-radius: .75rem;
+    border: 1px solid var(--divider); background: var(--card-bg);
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea { resize: vertical; }
+  .actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .status { margin: 0; font-family: var(--mono); font-size: .9rem; }
+  .status[data-state='ok'] { color: #1f8a4c; }
+  .status[data-state='error'] { color: #c0392b; }
+</style>

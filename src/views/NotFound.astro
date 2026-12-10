@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, route, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<Base lang={lang} title={s.notFound.title}>
+  <div class="wrap-narrow section">
+    <article class="panel glass center">
+      <p class="code mono">404</p>
+      <h1>{s.notFound.heading}</h1>
+      <p>{s.notFound.text}</p>
+      <p class="links">
+        <a class="btn" href={route(lang, 'home')}>{s.home}</a>
+        <a class="btn btn-ghost" href={route(lang, 'articles')}>{s.nav.articles}</a>
+        <a class="btn btn-ghost" href={route(lang, 'gallery')}>{s.nav.gallery}</a>
+      </p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .center { text-align: center; }
+  .code { font-size: 4rem; font-weight: 700; color: var(--accent); margin: 0; line-height: 1; }
+  .links { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+</style>

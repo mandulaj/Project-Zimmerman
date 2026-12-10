@@ -1,0 +1,25 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Photo } from '../lib/gallery';
+
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+const items = await Promise.all(
+  photos.map(async (p) => ({
+    ...p,
+    full: (await getImage({ src: p.image, width: Math.min(p.image.width, 2000), format: 'webp' })).src,
+  })),
+);
+---
+
+<div class="photo-grid" data-lightbox="a.photo-tile">
+  {items.map((p) => (
+    <a class="photo-tile" href={p.full} data-caption={p.title} data-date={String(p.year)}>
+      <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" />
+      <span class="caption"><span>{p.title}</span><span>{p.year}</span></span>
+    </a>
+  ))}
+</div>

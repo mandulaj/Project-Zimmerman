@@ -1,35 +1,31 @@
 {
-  "name": "Project-Zimmerman",
-  "version": "1.0.0",
-  "description": "",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "name": "project-zimmerman",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website of Kateřina Mandulová (mandulova.cz)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zpiman/Project-Zimmerman.git"
+    "url": "https://github.com/mandulaj/Project-Zimmerman.git"
   },
   "author": "Jakub Mandula",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/zpiman/Project-Zimmerman/issues"
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "translate": "node scripts/translate.mjs"
   },
-  "homepage": "http://mandulova.cz",
+  "dependencies": {
+    "astro": "^7.5.0",
+    "sharp": "^0.35.6"
+  },
   "devDependencies": {
-    "del": "^2.2.2",
-    "gulp": "^4.0.2",
-    "gulp-autoprefixer": "^3.1.0",
-    "gulp-changed": "^2.0.0",
-    "gulp-clean-css": "^3.0.4",
-    "gulp-connect": "^5.0.0",
-    "gulp-gh-pages": "^0.5.4",
-    "gulp-if": "^2.0.1",
-    "gulp-jade": "^1.1.0",
-    "gulp-jshint": "^2.0.1",
-    "gulp-less": "^3.1.0",
-    "gulp-plumber": "^1.1.0",
-    "gulp-rename": "^1.2.2",
-    "gulp-uglify": "^2.0.0",
-    "jshint": "^2.9.2"
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

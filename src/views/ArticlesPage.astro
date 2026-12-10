@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Timeline from '../components/Timeline.astro';
+import { articleYear, getListedArticles, plainText, fold } from '../lib/articles';
+import { t, route, otherLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const a = s.articles;
+const items = await getListedArticles(lang);
+const anyFallback = items.some((i) => i.lang !== lang);
+
+const years = [...new Set(items.map((i) => articleYear(i.entry)).filter((y): y is number => y !== undefined))].sort((x, y) => x - y);
+const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) === undefined) ? [...years, 'undated'] : years;
+---
+
+<Base lang={lang} title={a.title} description={a.description} alternate={route(otherLang(lang), 'articles')}>
+  <div class="wrap section">
+    <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
+    <article class="panel glass">
+      <header>
+        <h1>{a.title}</h1>
+        <p class="meta">{a.intro}</p>
+        {anyFallback && a.onlyCzechNote && <p class="meta">{a.onlyCzechNote}</p>}
+      </header>
+
+      <Timeline years={timeline} label={a.byYear} allLabel={a.all} labelFor={(y) => (y === 'undated' ? a.undated : String(y))} />
+
+      <div class="toolbar">
+        <div class="search">
+          <label for="q" class="sr-only">{a.search}</label>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder={a.searchPlaceholder} autocomplete="off" />
+          <span class="count meta" aria-live="polite"></span>
+        </div>
+        <label class="sort">
+          <span class="sr-only">{a.sort}</span>
+          <select id="sort">
+            <option value="date">{a.sortDate}</option>
+            <option value="az">{a.sortAz}</option>
+            <option value="featured">{a.sortFeatured}</option>
+          </select>
+        </label>
+        <div class="views" role="group" aria-label={a.view}>
+          <button type="button" data-view="list" aria-pressed="true" title={a.viewList}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span class="sr-only">{a.viewList}</span>
+          </button>
+          <button type="button" data-view="grid" aria-pressed="false" title={a.viewGrid}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="sr-only">{a.viewGrid}</span>
+          </button>
+        </div>
+      </div>
+
+      <ul class="list" id="article-list" data-undated={a.undated}>
+        {items.map((item) => {
+          const d = item.entry.data;
+          const text = fold(`${d.title} ${d.excerpt ?? ''} ${d.tags.join(' ')} ${articleYear(item.entry) ?? ''} ${d.source?.name ?? ''} ${plainText(item.entry.body)}`);
+          return <ArticleCard item={item} lang={lang} searchText={text} />;
+        })}
+      </ul>
+      <p class="empty" hidden>{a.empty}</p>
+    </article>
+  </div>
+</Base>
+
+<script>
+  const list = document.getElementById('article-list')!;
+  const cards = [...list.querySelectorAll<HTMLLIElement>('li.card')];
+  const input = document.getElementById('q') as HTMLInputElement;
+  const sortSel = document.getElementById('sort') as HTMLSelectElement;
+  const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
+  const yearBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-timeline] [data-year]')];
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  const count = document.querySelector<HTMLElement>('.count')!;
+  const undatedLabel = list.dataset.undated ?? '';
+  const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+  const params = new URLSearchParams(location.search);
+  const stored = (k: string) => { try { return localStorage.getItem(k) ?? undefined; } catch { return undefined; } };
+  const store = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+  const state = {
+    q: params.get('q') ?? '',
+    year: params.get('year') ?? '',
+    sort: params.get('sort') ?? stored('articles-sort') ?? 'date',
+    view: params.get('view') ?? stored('articles-view') ?? 'list',
+  };
+
+  const time = (li: HTMLElement) => (li.dataset.time ? Number(li.dataset.time) : -Infinity);
+  const byDate = (x: HTMLElement, y: HTMLElement) =>
+    time(y) - time(x) || Number(x.dataset.order) - Number(y.dataset.order);
+  const comparators: Record<string, (x: HTMLElement, y: HTMLElement) => number> = {
+    date: byDate,
+    az: (x, y) => (x.dataset.title ?? '').localeCompare(y.dataset.title ?? '', document.documentElement.lang),
+    featured: (x, y) => Number(!!y.dataset.featured) - Number(!!x.dataset.featured) || byDate(x, y),
+  };
+
+  function render() {
+    const terms = fold(state.q).split(/\s+/).filter(Boolean);
+    const matches = (li: HTMLElement) =>
+      terms.every((t) => (li.dataset.search ?? '').includes(t)) &&
+      (!state.year || (state.year === 'undated' ? !li.dataset.year : li.dataset.year === state.year));
+
+    const sorted = [...cards].sort(comparators[state.sort] ?? byDate);
+    list.querySelectorAll('.year-heading').forEach((h) => h.remove());
+    let lastYear: string | undefined;
+    let shown = 0;
+    for (const li of sorted) {
+      const ok = matches(li);
+      li.hidden = !ok;
+      if (ok) {
+        shown++;
+        // Year separators when sorted by date
+        const y = li.dataset.year || 'undated';
+        if (state.sort === 'date' && y !== lastYear) {
+          const h = document.createElement('li');
+          h.className = 'year-heading';
+          h.setAttribute('role', 'presentation');
+          h.innerHTML = `<h2>${y === 'undated' ? undatedLabel : y}</h2>`;
+          list.append(h);
+          lastYear = y;
+        }
+      }
+      list.append(li);
+    }
+
+    empty.hidden = shown > 0;
+    count.textContent = terms.length || state.year ? `${shown} / ${cards.length}` : '';
+    list.classList.toggle('view-grid', state.view === 'grid');
+    viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+    yearBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.year === state.year)));
+    sortSel.value = state.sort;
+
+    const url = new URL(location.href);
+    const set = (k: string, v: string, def: string) => (v && v !== def ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+    set('q', state.q, ''); set('year', state.year, ''); set('sort', state.sort, 'date'); set('view', state.view, 'list');
+    history.replaceState(null, '', url);
+  }
+
+  input.value = state.q;
+  input.addEventListener('input', () => { state.q = input.value; render(); });
+  sortSel.addEventListener('change', () => { state.sort = sortSel.value; store('articles-sort', state.sort); render(); });
+  viewBtns.forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.view!; store('articles-view', state.view); render(); }));
+  yearBtns.forEach((b) => b.addEventListener('click', () => {
+    state.year = b.dataset.year === state.year ? '' : (b.dataset.year ?? '');
+    render();
+  }));
+  render();
+</script>
+
+<style>
+  header { margin-bottom: 1rem; }
+
+  .toolbar { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .search {
+    flex: 1 1 18rem; display: flex; align-items: center; gap: .6rem;
+    padding: .2rem .9rem; border-radius: 999px; background: var(--card-bg); border: 1px solid var(--divider);
+  }
+  .search:focus-within { outline: 2px solid var(--accent); }
+  .search svg { color: var(--muted); flex-shrink: 0; }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .6rem 0; outline: none; }
+  .sort select {
+    appearance: none; cursor: pointer; font-family: var(--mono); font-size: .9rem;
+    padding: .6rem 2.2rem .6rem 1rem; border-radius: 999px; border: 1px solid var(--divider);
+    background: var(--card-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .8rem center / 14px;
+  }
+  .sort select:focus { outline: 2px solid var(--accent); }
+  .views { display: flex; padding: .2rem; border-radius: 999px; background: var(--chip-bg); }
+  .views button {
+    display: grid; place-items: center; width: 2.3rem; height: 2.1rem; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .views button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+
+  .list { display: grid; gap: .9rem; margin: 0; padding: 0; }
+  .list.view-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.1rem; }
+  @media (min-width: 760px) {
+    .list.view-grid :global(.card.featured) { grid-column: span 2; }
+  }
+  .list :global(.year-heading) { list-style: none; grid-column: 1 / -1; margin-top: .75rem; }
+  .list :global(.year-heading:first-child) { margin-top: 0; }
+  .list :global(.year-heading h2) {
+    margin: 0; display: flex; align-items: center; gap: 1rem;
+    font-family: var(--mono); font-size: 1.1rem; color: var(--accent);
+  }
+  .list :global(.year-heading h2::after) { content: ''; flex: 1; height: 1px; background: var(--divider); }
+  .empty { text-align: center; color: var(--muted); font-family: var(--mono); margin-top: 1rem; }
+</style>

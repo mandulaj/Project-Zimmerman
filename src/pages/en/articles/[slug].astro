@@ -1,0 +1,23 @@
+---
+import ArticlePage, { type Neighbour } from '../../../views/ArticlePage.astro';
+import { getEnArticles, type EnArticle } from '../../../lib/articles';
+import { route } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const articles = await getEnArticles();
+  const link = (a?: EnArticle): Neighbour | undefined => a && { title: a.data.title, href: route('en', 'articles', a.id) };
+  return articles.map((article, i) => ({
+    params: { slug: article.id },
+    props: {
+      article,
+      alternate: route('cs', 'articles', article.data.translationOf),
+      newer: link(articles[i - 1]),
+      older: link(articles[i + 1]),
+    },
+  }));
+}
+
+const { article, alternate, newer, older } = Astro.props;
+---
+
+<ArticlePage lang="en" article={article} alternate={alternate} newer={newer} older={older} />

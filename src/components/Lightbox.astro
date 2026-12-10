@@ -1,0 +1,113 @@
+---
+/**
+ * One shared full-screen image viewer per page.
+ * Any element with `data-lightbox="<selector>"` becomes a group: clicking an element
+ * matching <selector> inside it opens the viewer and arrows/swipes browse the group.
+ * Items may be <a href=full data-caption data-date> or plain <img> (uses currentSrc + alt).
+ */
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const s = t(Astro.props.lang).lightbox;
+---
+
+<dialog class="lightbox" aria-label={s.label}>
+  <figure>
+    <img alt="" />
+    <figcaption><span class="lb-title"></span> <span class="lb-date"></span></figcaption>
+  </figure>
+  <button class="lb-btn lb-prev" type="button" aria-label={s.prev}>‹</button>
+  <button class="lb-btn lb-next" type="button" aria-label={s.next}>›</button>
+  <button class="lb-btn lb-close" type="button" aria-label={s.close}>×</button>
+  <span class="lb-count"></span>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (dialog) {
+    const img = dialog.querySelector('img')!;
+    const title = dialog.querySelector('.lb-title')!;
+    const date = dialog.querySelector('.lb-date')!;
+    const count = dialog.querySelector('.lb-count')!;
+    let items: HTMLElement[] = [];
+    let index = 0;
+
+    const source = (el: HTMLElement) => {
+      if (el instanceof HTMLAnchorElement) {
+        return { src: el.href, caption: el.dataset.caption ?? '', date: el.dataset.date ?? '' };
+      }
+      const i = el as HTMLImageElement;
+      return { src: i.currentSrc || i.src, caption: i.alt, date: '' };
+    };
+
+    const show = (i: number) => {
+      if (!items.length) return;
+      index = (i + items.length) % items.length;
+      const s = source(items[index]);
+      img.src = s.src;
+      img.alt = s.caption;
+      title.textContent = s.caption;
+      date.textContent = s.date;
+      count.textContent = items.length > 1 ? `${index + 1} / ${items.length}` : '';
+      dialog.classList.toggle('single', items.length < 2);
+    };
+
+    document.querySelectorAll<HTMLElement>('[data-lightbox]').forEach((group) => {
+      const selector = group.dataset.lightbox || 'img';
+      group.addEventListener('click', (e) => {
+        const target = (e.target as HTMLElement).closest<HTMLElement>(selector);
+        if (!target || !group.contains(target) || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
+        e.preventDefault();
+        items = [...group.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.closest('[hidden]'));
+        show(items.indexOf(target));
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1));
+    dialog.querySelector('.lb-close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    let startX = 0;
+    dialog.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    dialog.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+    });
+  }
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0;
+    background: transparent; border: 0; overflow: hidden;
+  }
+  .lightbox[open] { display: grid; place-items: center; animation: lb-in .25s ease-out; }
+  .lightbox::backdrop { background: rgba(10, 18, 32, .85); backdrop-filter: blur(12px); }
+  figure { margin: 0; display: grid; justify-items: center; gap: .75rem; }
+  figure img {
+    max-width: 92vw; max-height: 84dvh; width: auto; height: auto; border-radius: .75rem;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .5);
+  }
+  figcaption { color: #fff; font-family: var(--mono); font-size: .95rem; text-align: center; max-width: 44rem; }
+  .lb-date { color: rgba(255, 255, 255, .7); }
+  .lb-btn {
+    position: fixed; border: 0; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .14);
+    width: 3rem; height: 3rem; border-radius: 999px; font-size: 1.8rem; line-height: 1;
+    display: grid; place-items: center;
+  }
+  .lb-btn:hover { background: rgba(255, 255, 255, .28); }
+  .lb-prev { left: 1rem; top: 50%; translate: 0 -50%; }
+  .lb-next { right: 1rem; top: 50%; translate: 0 -50%; }
+  .lb-close { right: 1rem; top: 1rem; }
+  .single .lb-prev, .single .lb-next { display: none; }
+  .lb-count { position: fixed; left: 1rem; top: 1.4rem; color: rgba(255, 255, 255, .75); font-family: var(--mono); font-size: .85rem; }
+  @keyframes lb-in { from { opacity: 0; transform: scale(.97); } }
+  @media (max-width: 600px) { .lb-prev, .lb-next { top: auto; bottom: 1rem; translate: none; } }
+</style>

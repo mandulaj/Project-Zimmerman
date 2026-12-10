@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import Timeline from '../components/Timeline.astro';
+import { getPhotos, getYears } from '../lib/gallery';
+import { t, route, otherLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  year?: number;
+}
+
+const { lang, year } = Astro.props;
+const s = t(lang);
+const all = getPhotos(lang);
+// Timeline reads left → right, oldest → newest.
+const years = getYears(all).reverse();
+const photos = year ? all.filter((p) => p.year === year) : all;
+const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLang(lang), 'gallery');
+---
+
+<Base lang={lang} title={year ? `${s.gallery.title} ${year}` : s.gallery.title} description={s.gallery.description} alternate={alternate}>
+  <div class="wrap section">
+    <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
+    <article class="panel glass">
+      <header>
+        <h1>{s.gallery.title}</h1>
+      </header>
+
+      <Timeline
+        years={years}
+        current={year}
+        label={s.gallery.byYear}
+        allLabel={s.gallery.all}
+        allHref={route(lang, 'gallery')}
+        hrefFor={(y) => route(lang, 'gallery', y)}
+      />
+
+      <PhotoGrid photos={photos} />
+    </article>
+  </div>
+</Base>
+
+
+
+<style>
+  header { margin-bottom: 1rem; }
+
+</style>
