@@ -1,14 +1,17 @@
 ---
 title: The snow leopardess
+cover: ../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-1.jpg
 date: 2019-12-02
 order: 11
 source:
   name: Horolidi.cz
   url: https://www.horolidi.cz/katka-mandulova/
 translationOf: rozhovor-pro-rab
-sourceHash: 022ab7c51f7ab950dc3acf91db5ed0b4a0dd0e924536292841d05e0146076c54
+sourceHash: 5a0e72d4ad1adeb2b74ecad5221f2d98fd1341acabe99f0845069c0718a150a9
 translatedBy: claude-opus-5-5
 ---
+
+![Katka Mandulová](../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-1.jpg)
 
 *Let's start gently. What did you have for breakfast today?*
 
@@ -22,6 +25,8 @@ Dva ubohý Rumuni, co mluvěj polsky (Two Poor Romanians Who Speak Polish) – a
 
 I was happy about our last expedition to Victory Peak (Pik Pobedy). We had wonderful times high up in the Heavenly Mountains – what more could anyone wish for? We climbed well, came back alive and we're still friends :-)
 
+![On a ridge high in the Tian Shan](../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-2.jpg)
+
 *And, conversely – what really disappointed you in the mountains?*
 
 This year we didn't manage to make it to the summit, and that always stings a little. But in the end it isn't the most important thing. At least it's a reason to go back to Pobeda and take down the imaginary sack we hung up there.
@@ -30,6 +35,8 @@ This year we didn't manage to make it to the summit, and that always stings a li
 
 I'm no traditionalist. I'm just drawn to things that don't happen to be mainstream. Whether it's hitchhiking, skiing on ash-wood skis or seven-thousanders. Everyone wants to go for the eight-thousanders, yet the future of climbing lies in the sevens. They are often unexplored mountains, out of sight of the crowds, and it's mostly non-commercial expeditions that head for them. They promise new, endless possibilities for climbing and adventure. From times gone by, the most I miss are some of the glaciers that have vanished completely or are vanishing. Or the trees being wiped out by the bark beetle. It's disturbing, but hopefully we'll find a way to save the beauty of nature.
 
+![On old ash-wood skis](../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-3.jpg)
+
 *You've written two books, and you have my great admiration for it. How did you come to write books?*
 
 I'm a natural scribbler. And besides, I have a thousand stories in my head from my travels around the world, so at some point I decided to share them. Vladivostop was a kind of upgrade of my travel articles, which people devoured. And Jasanové básně (Ash-Wood Poems)? Those are for a more refined audience. Above all, you have to be a skier to appreciate them properly. Anyone who shares my passion for skiing will enjoy reading them.
@@ -37,6 +44,8 @@ I'm a natural scribbler. And besides, I have a thousand stories in my head from 
 *Could you briefly introduce the books?*
 
 Vladivostop is a travelogue about hitchhiking right across Russia all the way to Vladivostok. Hence Vladivostop! The book was self-published in 2010. It's a hitchhiking bestseller and inspiring reading. Some readers even shot off eastwards after reading it. Jasanové básně – that's really a sort of encyclopaedia of skiing in verse. It came out the year before last, and I amuse myself by occasionally reciting the poems to skiers right there on the ski track. Both books have an unconventional design – I've always worked with interesting creative people – so they're little works of art.
+
+![The books Jasanové básně and Vladivostop](../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-4.png)
 
 *You've travelled a fair bit of the world. South America, Russia, China, Iran and so on. Did you meet anyone on your travels who influenced you significantly?*
 
@@ -49,6 +58,8 @@ I don't suffer especially up there. I don't miss material things; I'm happy to m
 *How do you cope with the cold? Especially on your hands, I imagine. Girls often struggle with it in the Czech mountains, let alone on seven-thousanders at minus twenty.*
 
 I once had frostbite on my feet. The blackened tips of my toes healed in the end, but it was an unpleasant experience. Since then I've been very careful. I learnt my lesson and bought better boots. Equipment is important. I learnt that in Siberia, when I was finding out how the locals cope with the bitter winter. Siberians are nothing special compared with other people. They just know how to dress better.
+
+![Climbing through icy terrain](../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-5.jpg)
 
 *Was it ever like that up there – that you said to yourself: "Well, if this doesn't work out, it's the end"?*
 
@@ -65,6 +76,8 @@ What interests me most is the exploration of Central Asia. The phenomenal expedi
 *Why do you climb mountains?*
 
 Because in the mountains you can see what's essential; it's easier to see what's worth it in life and what isn't. Through climbing I get to know myself, my new possibilities and my limits. I enjoy giving my body a good workout, taking a deep breath of fresh air, getting a bit frozen and having my head blown clear. It steels me; it gives me resilience, the inner strength to handle big things with a sense of perspective, and above all joy. Wouldn't you like to look at the world from above?
+
+![A dip in a glacial lake](../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-6.jpg)
 
 *Nowadays a cable car runs up just about every hill. In the Pitztal they're bulldozing the glacier for the sake of the skiing experience. A snowcat will take you almost to the top of Elbrus, and Everest is climbed mainly by those who have the money. Do you ever think about how to repay the mountains for the indelible mark we leave on them as humans?*
 

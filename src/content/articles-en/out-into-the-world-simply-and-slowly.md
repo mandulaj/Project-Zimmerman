@@ -7,11 +7,13 @@ source:
   name: Hobulet (Praha 7)
   url: https://www.praha7.cz/do-sveta-snadno-a-pomalu/
 translationOf: do-sveta-snadno-a-pomalu
-sourceHash: deefd58792415c5527431de0e9e73a1c8c6932f045ae3aa6e294a4e2b14cf415
+sourceHash: 9a9e51a88448c5a8273018c9616885eadb21d1041bd3d391b1e78d5f08f3ea34
 translatedBy: claude-opus-5-5
 ---
 
 *She has travelled a fair slice of the world – hitchhiking, with a rucksack on her back and next to no money. In recent years she has been drawn above all to the mountains, where she roams the seven-thousanders in pursuit of the Snow Leopard title – or rather, the Snow Leopardess. Lawyer Kateřina Mandulová has already summited four of the five seven-thousand-metre peaks of the former Soviet Union; on the last one, to put it in climbers' slang, she has had a sack hanging since last year.*
+
+![Photo: Tereza and Roman Štětina](../../assets/articles/do-sveta-snadno-a-pomalu/do-sveta-snadno-a-pomalu-1.jpg)
 
 **What does travelling mean to you?**
 For me it is a way of understanding what is really troubling this world. Travel gives me first-hand experience that fills in the picture the media paint. Things that look one way from a distance, from the comfort of the sofa at home, may turn out to be completely different. That's why I travel. In recent years everyone has been flying around the globe like mad, yet half of them don't need travel to live and do it only because it's the fashion. There is a big difference between needing to catch your breath, as they say, and vanish from your everyday life for a while on holiday, and the deeper kind of travel that gets to the heart of things and wants to understand them. A holiday isn't enough for that. That's why I prefer to travel for a long time and slowly, and I like going back to places I know.
@@ -69,6 +71,8 @@ Yes, one summer I wanted to go to Victory Peak, but my friend backed out and I d
 
 **I wonder whether you're short of adrenaline?**
 I'm not (laughs) – on the contrary, I move very safely and try not to overestimate my strength. I always bear in mind that I only get one attempt.
+
+![Photo: Tereza and Roman Štětina](../../assets/articles/do-sveta-snadno-a-pomalu/do-sveta-snadno-a-pomalu-2.jpg)
 
 **So you've never been close to real trouble?**
 We've always managed somehow – most recently on Victory Peak. My friend Martin dared to go there with me. Nobody wants to go to that mountain, you see (laughs). We were a strong pair and had a good chance of the summit, but we didn't manage to hit the short window of stable weather. We took a bit of a beating in a storm at seven thousand metres. We knew it was coming – *bolshoy sneg* (Russian for heavy snow – ed.) – but we told ourselves we'd survive one day and see…

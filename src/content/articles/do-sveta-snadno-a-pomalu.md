@@ -10,6 +10,8 @@ order: 12
 
 *Procestovala kus světa – autostopem, s batohem na zádech a minimem peněz. V posledních letech míří nejradši do hor, kde se toulá po sedmitisícovkách a usiluje o titul Sněžného leoparda tedy spíše leopardice. Čtyři z pěti sedmitisícových vrcholků bývalého Sovětského svazu už právnička Kateřina Mandulová zdolala, na tom posledním jí horolezeckou hantýrkou řečeno od loňska visí pytel.*
 
+![Foto: Tereza a Roman Štětinovi](../../assets/articles/do-sveta-snadno-a-pomalu/do-sveta-snadno-a-pomalu-1.jpg)
+
 **Co pro vás znamená cestování?**
 Pro mě je to cesta k pochopení, co reálně trápí tenhle svět. Cestování mi nabízí bezprostřední zkušenost, která doplňuje ten mediální obraz. To, co se nám na dálku z perspektivy domácího gauče nějak jeví, může být úplně jinak. Proto cestuji. V posledních letech všichni lítají po celém světě jak ztřeštění, přitom polovina lidí cestování k životu nepotřebuje a dělá to jen proto, že se to nosí. Je přitom velký rozdíl mezi tím, když si člověk potřebuje takzvaně odfrknout a na chvilku zmizet před svou každodenností na dovolenou a tím hlubším cestováním, které jde po podstatě a které chce věcem rozumět. Na to dovolená nestačí. Proto raději cestuji dlouho a pomalu a ráda se vracím na místa, které znám.
 
@@ -66,6 +68,8 @@ Ano, jedno léto jsem chtěla vyrazit na Pik Pobědu, ale kamarád z toho vycou
 
 **Říkám si, jestli vám nechybí adrenalin?**
 Nechybí (smích), naopak já se pohybuju velmi bezpečně a snažím se nepřeceňovat síly. Vždycky mám na paměti, že mám jenom jeden pokus.
+
+![Foto: Tereza a Roman Štětinovi](../../assets/articles/do-sveta-snadno-a-pomalu/do-sveta-snadno-a-pomalu-2.jpg)
 
 **Takže jste nikdy nebyla blízko velkého průšvihu?**
 Vždycky jsme to nějak zvládli, naposledy na Pik Pobědy. Odvážil se tam se mnou kamarád Martin. Na ten kopec totiž nikdo nechce. (smích). Byli jsme silná dvojka a měli jsme dobrou šanci na vrchol, ale nepodařilo se nám trefit do krátkého okna stabilního počasí. Dostali jsme trochu na frak v bouři v sedmi tisících. Sice jsme věděli, že přijde – balšoj snjeg (rusky velký sníh – pozn. red.) – ale říkali jsme si, že jeden den to přežijeme a uvidíme… 
