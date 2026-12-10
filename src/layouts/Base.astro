@@ -1,12 +1,14 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import '../styles/global.css';
 import Lightbox from '../components/Lightbox.astro';
 import LinkPreviews from '../components/LinkPreviews.astro';
 import CommentCounts from '../components/CommentCounts.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 import { SITE } from '../lib/site';
 import { t, route, otherLang, type Lang } from '../i18n';
 import backdrop from '../assets/panorama_blur.jpg';
+import panorama from '../assets/panorama.jpg';
 
 interface Props {
   lang: Lang;
@@ -17,9 +19,13 @@ interface Props {
   alternate?: string;
   /** Hide the name in the header until the page's .hero has scrolled away (home page). */
   heroBrand?: boolean;
+  /** RSS feed advertised in the page head. */
+  rss?: { href: string; title: string };
 }
 
-const { lang, title, description, image, heroBrand = false } = Astro.props;
+const { lang, title, description, image, heroBrand = false, rss } = Astro.props;
+// Default share image (Facebook, messengers…): the panorama, cropped to 1200×630.
+const shareImage = image ?? (await getImage({ src: panorama, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 const s = t(lang);
 const other = otherLang(lang);
 const alternate = Astro.props.alternate ?? route(other, 'home');
@@ -63,16 +69,27 @@ const isCurrent = (href: string) => !href.includes('#') && href !== home && (pat
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description ?? s.description} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta property="og:image" content={new URL(shareImage, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {rss && <link rel="alternate" type="application/rss+xml" title={rss.title} href={rss.href} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&display=swap" rel="stylesheet" />
-    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>
     <script is:inline define:vars={{ gaId: SITE.gaId }}>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      gtag('js', new Date());
-      gtag('config', gaId);
+      // Google Analytics only runs after the visitor accepts it in the cookie banner.
+      window.loadAnalytics = () => {
+        if (window.gaLoaded) return;
+        window.gaLoaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', gaId);
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+        document.head.appendChild(s);
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch {}
     </script>
     <slot name="head" />
   </head>
@@ -120,12 +137,13 @@ const isCurrent = (href: string) => !href.includes('#') && href !== home && (pat
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">© {year} {SITE.name}</div>
+      <div class="wrap">© {year} {SITE.name} <span aria-hidden="true">·</span> <button type="button" class="cookie-settings" data-cookie-settings>{s.cookies.settings}</button></div>
     </footer>
 
     <Lightbox lang={lang} />
     <LinkPreviews lang={lang} />
     <CommentCounts lang={lang} />
+    <CookieBanner lang={lang} />
 
     <script>
       const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
@@ -250,4 +268,5 @@ const isCurrent = (href: string) => !href.includes('#') && href !== home && (pat
 
   main { flex: 1; }
   .site-footer { padding: 2rem 0 2.5rem; font-family: var(--mono); font-size: .85rem; color: var(--muted); text-align: center; }
+  .cookie-settings { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
 </style>
