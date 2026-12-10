@@ -1,11 +1,19 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import sitemap from '@astrojs/sitemap';
 import rehypeFigureCaptions from './src/lib/rehype-figure-captions.mjs';
 
 export default defineConfig({
   site: 'https://mandulova.cz',
   trailingSlash: 'ignore',
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', en: 'en-GB' } },
+      // leave out redirect stubs
+      filter: (page) => !/\/(kniha|akce\.html)\/?$/.test(page),
+    }),
+  ],
   build: { format: 'directory' },
   image: {
     // caps size, lowers quality a little, strips metadata and adds a copyright EXIF
@@ -24,5 +32,7 @@ export default defineConfig({
   redirects: {
     // Old book page.
     '/kniha': '/knizky#vladivostop',
+    // Old events page.
+    '/akce.html': '/akce',
   },
 });
