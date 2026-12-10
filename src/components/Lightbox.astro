@@ -16,7 +16,10 @@ const s = t(Astro.props.lang).lightbox;
 <dialog class="lightbox" aria-label={s.label}>
   <figure>
     <img alt="" />
-    <figcaption><span class="lb-title"></span> <span class="lb-date"></span></figcaption>
+    <figcaption>
+      <span><span class="lb-title"></span> <span class="lb-date"></span></span>
+      <a class="lb-article" hidden><span class="lb-from">{s.fromArticle}:</span> <span class="lb-article-title"></span> →</a>
+    </figcaption>
   </figure>
   <button class="lb-btn lb-prev" type="button" aria-label={s.prev}>‹</button>
   <button class="lb-btn lb-next" type="button" aria-label={s.next}>›</button>
@@ -31,6 +34,8 @@ const s = t(Astro.props.lang).lightbox;
     const title = dialog.querySelector('.lb-title')!;
     const date = dialog.querySelector('.lb-date')!;
     const count = dialog.querySelector('.lb-count')!;
+    const articleLink = dialog.querySelector<HTMLAnchorElement>('.lb-article')!;
+    const articleTitle = dialog.querySelector('.lb-article-title')!;
     let items: HTMLElement[] = [];
     let index = 0;
 
@@ -51,6 +56,13 @@ const s = t(Astro.props.lang).lightbox;
       title.textContent = s.caption;
       date.textContent = s.date;
       count.textContent = items.length > 1 ? `${index + 1} / ${items.length}` : '';
+      const el = items[index];
+      const href = el.dataset.articleHref;
+      articleLink.hidden = !href || href === location.pathname.replace(/\/$/, '');
+      if (href) {
+        articleLink.href = href;
+        articleTitle.textContent = el.dataset.articleTitle ?? '';
+      }
       dialog.classList.toggle('single', items.length < 2);
     };
 
@@ -58,12 +70,20 @@ const s = t(Astro.props.lang).lightbox;
       const selector = group.dataset.lightbox || 'img';
       group.addEventListener('click', (e) => {
         const target = (e.target as HTMLElement).closest<HTMLElement>(selector);
-        if (!target || !group.contains(target) || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
+        // Groups can nest (an album inside the gallery grid): only the nearest group handles the click.
+        if (!target || target.closest('[data-lightbox]') !== group || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
         e.preventDefault();
-        items = [...group.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.closest('[hidden]'));
+        items = [...group.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.closest('[hidden]') && el.closest('[data-lightbox]') === group);
         show(items.indexOf(target));
         dialog.showModal();
       });
+    });
+
+    document.addEventListener('lightbox:open', (e) => {
+      const { items: list, index: i } = (e as CustomEvent<{ items: HTMLElement[]; index: number }>).detail;
+      items = list;
+      show(i);
+      dialog.showModal();
     });
 
     dialog.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
@@ -95,7 +115,14 @@ const s = t(Astro.props.lang).lightbox;
     max-width: 92vw; max-height: 84dvh; width: auto; height: auto; border-radius: .75rem;
     box-shadow: 0 24px 80px rgba(0, 0, 0, .5);
   }
-  figcaption { color: #fff; font-family: var(--mono); font-size: .95rem; text-align: center; max-width: 44rem; }
+  figcaption { display: grid; gap: .4rem; justify-items: center; color: #fff; font-family: var(--mono); font-size: .95rem; text-align: center; max-width: 44rem; }
+  .lb-article {
+    color: #fff; text-decoration: none; font-size: .85rem; padding: .3rem .8rem; border-radius: 999px;
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25);
+  }
+  .lb-article:hover { background: rgba(255, 255, 255, .26); }
+  .lb-article[hidden] { display: none; }
+  .lb-from { opacity: .7; }
   .lb-date { color: rgba(255, 255, 255, .7); }
   .lb-btn {
     position: fixed; border: 0; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .14);
