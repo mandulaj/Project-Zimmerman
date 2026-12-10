@@ -266,15 +266,20 @@ var EventHandler_module = (function($) {
       valuesData[name] = val;
     }
 
-    $.ajax("http://formspree.io/mandulova@gmail.com", {
+    $.ajax("https://formspree.io/jakub.aludnam@gmail.com", {
       cache: false,
       data: valuesData,
       dataType:"json",
       method: "POST",
       success: function(data) {
-        if(data.success == "email sent") {
+        if(data.ok || data.success) {
           self.app.gui.showThanks();
+        } else {
+          self.app.gui.showSendError("send failed");
         }
+      },
+      error: function() {
+        self.app.gui.showSendError("send failed");
       }
     });
   };
