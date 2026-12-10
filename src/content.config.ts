@@ -18,7 +18,7 @@ const base = ({ image }: SchemaContext) =>
     order: z.number().default(999),
     tags: z.array(z.string()).default([]),
     // Where the article was originally published online, if anywhere.
-    source: z.object({ name: z.string(), url: z.string().url() }).optional(),
+    source: z.object({ name: z.string(), url: z.url() }).optional(),
     draft: z.boolean().default(false),
     // Highlighted in lists and first under the "featured" sort.
     featured: z.boolean().default(false),

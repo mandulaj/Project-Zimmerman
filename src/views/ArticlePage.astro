@@ -1,8 +1,8 @@
 ---
 import { render } from 'astro:content';
-import { getImage } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { accentFor, articleWhen, readingMinutes, type AnyArticle } from '../lib/articles';
+import { accentFor, articleWhen, excerptOf, readingMinutes, type AnyArticle } from '../lib/articles';
 import { t, route, type Lang } from '../i18n';
 
 export interface Neighbour {
@@ -21,11 +21,15 @@ interface Props {
 
 const { lang, article, alternate, newer, older } = Astro.props;
 const s = t(lang);
-const { title, excerpt, cover, tags, source } = article.data;
+const { title, cover, tags, source } = article.data;
+const excerpt = excerptOf(article);
 const color = await accentFor(article);
 const when = articleWhen(article, lang);
 const { Content } = await render(article);
 const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
+// Show the cover at the top unless the article text already contains that picture.
+const coverStem = cover?.src.split('/').pop()?.split(/[.?]/)[0];
+const showCover = Boolean(cover && coverStem && !(article.body ?? '').includes(`/${coverStem}.`));
 ---
 
 <Base lang={lang} title={title} description={excerpt} image={ogImage} alternate={alternate}>
@@ -49,14 +53,15 @@ const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg'
         )}
       </header>
       <div class="prose" data-lightbox="img">
+        {showCover && cover && <Image src={cover} alt={title} class="cover" width={Math.min(cover.width, 1440)} />}
         <Content />
       </div>
     </article>
 
     {(newer || older) && (
       <nav class="pager" aria-label={s.articles.pager}>
-        {newer ? <a class="glass" href={newer.href}><span class="meta">{s.articles.newer}</span><span>{newer.title}</span></a> : <span />}
-        {older ? <a class="glass older" href={older.href}><span class="meta">{s.articles.older}</span><span>{older.title}</span></a> : <span />}
+        {newer ? <a class="glass" href={newer.href} data-preview><span class="meta">{s.articles.newer}</span><span>{newer.title}</span></a> : <span />}
+        {older ? <a class="glass older" href={older.href} data-preview><span class="meta">{s.articles.older}</span><span>{older.title}</span></a> : <span />}
       </nav>
     )}
   </div>
@@ -67,6 +72,7 @@ const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg'
   header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }
   header .chips { margin-top: .75rem; }
   .source { margin-top: -.5rem; }
+  .prose :global(img.cover) { margin-top: 0; max-height: 32rem; width: auto; }
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
   .pager a {
     display: grid; gap: .25rem; padding: 1rem 1.25rem; border-radius: 1rem;

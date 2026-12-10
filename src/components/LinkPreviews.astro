@@ -1,0 +1,141 @@
+---
+/**
+ * Turns links to articles (and to image files) inside page content into small boxed
+ * "chips" with a thumb icon, and shows a preview card when hovering them.
+ * Article data for the previews is embedded once per page as JSON.
+ */
+import { getImage } from 'astro:assets';
+import { getListedArticles, articleWhen, excerptOf } from '../lib/articles';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+
+const items = await getListedArticles(lang);
+const previews: Record<string, { title: string; excerpt?: string; meta: string; img?: string }> = {};
+for (const { entry, href } of items) {
+  const when = articleWhen(entry, lang);
+  const excerpt = excerptOf(entry);
+  previews[href] = {
+    title: entry.data.title,
+    excerpt: excerpt && excerpt.length > 180 ? `${excerpt.slice(0, 177).trimEnd()}…` : excerpt,
+    meta: [when?.label, entry.data.source?.name].filter(Boolean).join(' · '),
+    img: entry.data.cover ? (await getImage({ src: entry.data.cover, width: 360, format: 'webp' })).src : undefined,
+  };
+}
+---
+
+<script type="application/json" id="link-previews" set:html={JSON.stringify({ previews, imageLabel: s.lightbox.label })} />
+<div class="link-preview" id="link-preview" hidden aria-hidden="true"></div>
+
+<script>
+  const THUMB =
+    '<svg class="xref-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+  const SKIP = '.card, .pager, .back, .section-link, nav, .btn, .timeline, .photo-tile, .carousel, .chip, .more-link, header, .lightbox';
+  const IMAGE = /\.(jpe?g|png|webp|avif|gif)$/i;
+
+  const dataEl = document.getElementById('link-previews');
+  const card = document.getElementById('link-preview')!;
+  const { previews, imageLabel } = JSON.parse(dataEl?.textContent || '{"previews":{}}') as {
+    previews: Record<string, { title: string; excerpt?: string; meta: string; img?: string }>;
+    imageLabel: string;
+  };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  type Kind = { type: 'article'; key: string } | { type: 'image'; src: string };
+  // `data-preview` opts a link into the hover card without the chip styling (e.g. the pager).
+  const kindOf = (a: HTMLAnchorElement, optIn: boolean): Kind | undefined => {
+    if (!optIn && (a.closest(SKIP) || a.querySelector('img'))) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (IMAGE.test(url.pathname)) return { type: 'image', src: url.href };
+    const key = url.pathname.replace(/\/$/, '');
+    if (previews[key] && key !== location.pathname.replace(/\/$/, '')) return { type: 'article', key };
+  };
+
+  let timer: number | undefined;
+  const hide = () => { clearTimeout(timer); card.hidden = true; };
+  const show = (a: HTMLAnchorElement, kind: Kind) => {
+    if (kind.type === 'article') {
+      const p = previews[kind.key];
+      card.innerHTML =
+        (p.img ? `<img src="${p.img}" alt="" />` : '') +
+        `<div class="lp-body"><strong>${esc(p.title)}</strong>` +
+        (p.meta ? `<span class="lp-meta">${esc(p.meta)}</span>` : '') +
+        (p.excerpt ? `<p>${esc(p.excerpt)}</p>` : '') + '</div>';
+    } else {
+      card.innerHTML = `<img src="${kind.src}" alt="" class="lp-image" /><div class="lp-body"><span class="lp-meta">${esc(imageLabel)}</span></div>`;
+    }
+    card.hidden = false;
+    const r = a.getBoundingClientRect();
+    const w = card.offsetWidth;
+    const h = card.offsetHeight;
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    const below = r.bottom + 10 + h < window.innerHeight;
+    card.style.left = `${left + window.scrollX}px`;
+    card.style.top = `${(below ? r.bottom + 10 : r.top - h - 10) + window.scrollY}px`;
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('main a[href]').forEach((a) => {
+    const optIn = a.hasAttribute('data-preview');
+    const kind = kindOf(a, optIn);
+    if (!kind) return;
+    if (!optIn) {
+      a.classList.add('xref', `xref-${kind.type}`);
+      a.insertAdjacentHTML('afterbegin', THUMB);
+    }
+    a.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => show(a, kind), 180);
+    });
+    a.addEventListener('pointerleave', hide);
+    a.addEventListener('focus', () => show(a, kind));
+    a.addEventListener('blur', hide);
+    if (kind.type === 'image') {
+      a.dataset.caption ??= a.textContent?.trim() ?? '';
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        hide();
+        document.dispatchEvent(new CustomEvent('lightbox:open', { detail: { items: [a], index: 0 } }));
+      });
+    }
+  });
+  window.addEventListener('scroll', hide, { passive: true });
+</script>
+
+<style is:global>
+  .xref {
+    display: inline; padding: .05em .45em .1em .35em; margin: 0 .05em;
+    border-radius: .45em; border: 1px solid color-mix(in srgb, var(--accent), transparent 65%);
+    background: color-mix(in srgb, var(--accent), transparent 90%);
+    color: var(--accent); text-decoration: none; font-weight: 500;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: background .15s, border-color .15s;
+  }
+  .xref:hover, .xref:focus-visible {
+    background: color-mix(in srgb, var(--accent), transparent 80%);
+    border-color: var(--accent);
+  }
+  .xref-icon { display: inline-block; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.12em; }
+
+  .link-preview {
+    position: absolute; z-index: 300; width: min(20rem, calc(100vw - 16px));
+    border-radius: .9rem; overflow: hidden; pointer-events: none;
+    background: var(--panel-bg); color: var(--text);
+    -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid var(--glass-border); box-shadow: 0 18px 50px rgba(15, 27, 45, .28);
+    animation: lp-in .16s ease-out;
+  }
+  .link-preview[hidden] { display: none; }
+  .link-preview img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .link-preview img.lp-image { aspect-ratio: auto; max-height: 14rem; }
+  .link-preview .lp-body { display: grid; gap: .25rem; padding: .75rem .9rem .85rem; }
+  .link-preview strong { font-size: 1rem; line-height: 1.3; }
+  .link-preview .lp-meta { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+  .link-preview p { margin: .15rem 0 0; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+  @keyframes lp-in { from { opacity: 0; transform: translateY(4px); } }
+</style>
