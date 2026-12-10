@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import type { SiteEvent } from '../data/events';
+import { LOCALE, t, type Lang } from '../i18n';
+
+interface Props {
+  events: SiteEvent[];
+  lang: Lang;
+}
+const { events, lang } = Astro.props;
+const s = t(lang).events;
+const fmt = new Intl.DateTimeFormat(LOCALE[lang], { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<ul class="events">
+  {events.map((e) => (
+    <li class="event">
+      {e.image && <Image src={e.image} alt="" widths={[320, 640]} sizes="12rem" class="img" />}
+      <div>
+        <p class="when mono">
+          <time datetime={e.date}>{fmt.format(new Date(e.date))}</time>{e.time && <> · {e.time}</>}
+          {e.place && <> · {e.place[lang]}</>}
+        </p>
+        <h3>{e.title[lang]}</h3>
+        {e.description && <p>{e.description[lang]}</p>}
+        {e.link && <a href={e.link} rel="noopener">{s.details}</a>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .events { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .event {
+    display: flex; gap: 1.25rem; padding: 1rem 1.25rem; border-radius: 1rem;
+    background: var(--card-bg); border: 1px solid var(--glass-border); border-left: 5px solid var(--accent);
+  }
+  .img { width: 12rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .6rem; flex-shrink: 0; }
+  .when { margin: 0 0 .25rem; color: var(--accent); font-size: .85rem; font-weight: 700; }
+  h3 { margin: 0 0 .4rem; }
+  p { margin: 0 0 .5rem; }
+  @media (max-width: 600px) { .event { flex-direction: column; } .img { width: 100%; } }
+</style>

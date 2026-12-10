@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import EventList from '../components/EventList.astro';
+import { upcomingEvents } from '../data/events';
+import { t, route, otherLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const events = upcomingEvents();
+---
+
+<Base lang={lang} title={s.events.title} description={s.events.description} alternate={route(otherLang(lang), 'events')}>
+  <div class="wrap-narrow section">
+    <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
+    <article class="panel glass">
+      <h1 class="th">{s.events.title}</h1>
+      {events.length ? <EventList events={events} lang={lang} /> : <p class="none">{s.events.none}</p>}
+    </article>
+  </div>
+</Base>
+
+<style>
+  .none { font-size: 1.2rem; color: var(--muted); margin: 1rem 0 .5rem; }
+</style>
