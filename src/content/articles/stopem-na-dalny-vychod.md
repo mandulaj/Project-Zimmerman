@@ -2,6 +2,7 @@
 title: "Stopem na Dálný východ"
 excerpt: "Jak se nejlevněji dostat z Třebíče do Vladivostoku? Samozřejmě stopem. Volím nejkratší trasu, kterou létají letadla, a doufám, že cestu přežiji..."
 cover: ../../assets/articles/vychod/vychod1.jpg
+year: 2009
 order: 3
 ---
 

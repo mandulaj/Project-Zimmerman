@@ -1,6 +1,10 @@
 ---
 title: "Memoriál Peru 1970"
 excerpt: "V cíli Jizerské padesátky za 7 hodin 45 minut. To je čas, kterým by se jiný účastník slavného závodu na běžkách příliš nechlubil, my ale ano! Jeli jsme totiž na dřevěných lyžích model z roku 1970 jako patnáctičlenné družstvo horolezců z Huascaránu..."
+date: 2020-03-05
+source:
+  name: "Horolidi.cz"
+  url: https://www.horolidi.cz/prvni-patnactka-na-jizerce/
 order: 9
 ---
 

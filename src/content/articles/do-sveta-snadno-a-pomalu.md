@@ -1,6 +1,10 @@
 ---
 title: "DO SVĚTA SNADNO A POMALU!"
 cover: ../../assets/articles/hobulet/HOBULET.jpg
+date: 2020-08-26
+source:
+  name: "Hobulet (Praha 7)"
+  url: https://www.praha7.cz/do-sveta-snadno-a-pomalu/
 order: 12
 ---
 

@@ -1,7 +1,12 @@
 ---
 title: "Stopem do Vladivostoku"
 excerpt: "Stop do Vladislavi není zrovna výhra, když má člověk namířeno z Třebíče do Vladivostoku. Ale nějak se protluču. Volím nejkratší trasu, kterou lítají letadla, ale kdybych letěla, měla bych to příliš jednoduché. Ve Varšavě poznávám lavičku, kde jsem kdysi probděla noc. V Rize posouvám hodinky poprvé o hodinu napřed..."
+date: 2010-01-14
+source:
+  name: "Hedvábná stezka"
+  url: https://www.hedvabnastezka.cz/sama-stopem-na-dalny-vychod/
 order: 4
+featured: true
 ---
 
 Stop do Vladislavi není zrovna výhra, když má člověk namířeno z Třebíče do Vladivostoku. Ale nějak se protluču. Volím nejkratší trasu, kterou lítají letadla, ale kdybych letěla, měla bych to příliš jednoduché. Ve Varšavě poznávám lavičku, kde jsem kdysi probděla noc. V Rize posouvám hodinky poprvé o hodinu napřed. Když se ptám, kudy do Moskvy, kdosi mávne ledabyle rukou směrem k východu. Že se blížím, prozrazují kostelíky, které mění svůj severský charakter a začínají se objevovat zlaté báně. Jako pěšák přeskočím několikakilometrovou frontu a triumfálně překročím hranici ruského impéria pod ohromným obloukem duhy. Pak dlouho sedím u krajnice a smutně pozoruji, jak se střídají směny pohraniční stráže. Přeci jen jsem si vymodlila kamion do Moskvy, jinak by mě nejspíš odplavil déšť, sebrala tma nebo sežrali komáři. Sympaťák Žeňa, řidič z Kaliningradu, jede pomalu a velkou oklikou. Vysednout z auta se mi však přestane chtít, jakmile pochopím, jak vypadají silnice v Rusku. Jedeme pořád rovně, hustým lesem, sem tam se mihne zoufalá benzínka. Cesta je lemovaná značkami „pozor hlavní silnice“, to abychom nezůstali na pochybách, že jsme nezbloudili. Myslím v duchu na Napoleona a jeho tažení na Moskvu. Na druhý den se přiblížím do Moskevského rajónu. Míjíme vodu posvěcenou smolenským metropolitou, reklamu na pomník Gagarina, dělo z druhé světové. Moskva mě vítá svou nevlídnou tváří. Při pohledu na ty protáhlé obličeje s koutky do podkovy se ptám sama sebe, proč jsem to chtěla jet do Ruska. Zdržím se krátce. Vlakem popojedu sice jen ždibec, ale zato správným směrem, do Vladimíru.

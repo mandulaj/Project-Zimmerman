@@ -1,6 +1,10 @@
 ---
 title: "Dřevěné lyže jsou nestárnoucí hit, říká cestovatelka. Skládá o nich básně"
 excerpt: "Stopem projela americký západ, Rusko, Tibet i Indii. Zlezla velikány v Andách, Karakoramu i Ťan Šanu. A před několika lety v sobě Kateřina Mandulová objevila novou vášeň: jízdu na historických lyžích. Starým “jasankám” propadla natolik, že o nich sepsala knihu básní."
+date: 2017-10-11
+source:
+  name: "iDNES.cz"
+  url: https://cestovani.idnes.cz/historicke-lyze-katerina-mandulova-d68-/lyze.aspx?c=A171011_115120_lyze_aha
 order: 13
 ---
 

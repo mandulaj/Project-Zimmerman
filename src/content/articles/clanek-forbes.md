@@ -1,7 +1,12 @@
 ---
 title: "ČLÁNEK FORBES"
 excerpt: "Venku zuří sněžná bouře, lomcuje stanem a hrozí, že nás každou chvíli zavalí sněhová lavina. Pod tíhou sněhu se celý stan hroutí, jako dva nebozí Atlasové držíme tíhu zády opřeni o prohýbající se plášť. V ruce pro jistotu držíme nože, abychom případně rozřízli stan a nouze se vyprostili..."
+date: 2019-11-25
+source:
+  name: "Forbes Česko"
+  url: https://forbes.cz/rachot-vetru-pravnicka-deloittu-popisuje-jak-se-musela-otocit-pod-obavanou-sedmitisicovkou/
 order: 6
+featured: true
 ---
 
 Venku zuří sněžná bouře, lomcuje stanem a hrozí, že nás každou chvíli zavalí sněhová lavina. Pod tíhou sněhu se celý stan hroutí, jako dva nebozí Atlasové držíme tíhu zády opřeni o prohýbající se plášť. V ruce pro jistotu držíme nože, abychom případně rozřízli stan a nouze se vyprostili. Jsme ve výšce 6700 m, těsně pod hlavním hřebenem Pik Pobědy a vichřice neustále sílí. Každou chvíli jeden z nás musí vylézt ven ze stanu a odházet nový sněhový příval. Sisyfovská práce. Sníh se vtírá dovnitř, spacáky jsou mokré, zvlhlý plynový vařič sotva hoří. Rachot větru rve uši a nahání strach. Věděli jsme, že nás to čeká, předpověď nelhala. Byli jsme varováni. Můj spolulezec Martin Sankot věřil, že to bude odpočinkový den, spletl se. Místo ležení téměř bez přestání odhazujeme sníh. Venku se nedá skoro ani nadechnout, sníh zaslepuje a bílá mlha je celá v pohybu. Většinu odpracuje Martin, po každé šichtě se vrací do stanu ledový muž. Já občas střídám, ale ukazují se zjevné limity ženského lezení. Na holku je to prostě moc. 

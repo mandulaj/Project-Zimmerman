@@ -1,6 +1,7 @@
 ---
 title: "Běhej"
 excerpt: "Rumunsko mi přirostlo k srdci a stýská se mi velice. V Praze mě najednou nikdo nezdraví „Rukulíbám, milostivá“, a do hor je to o kus dál. Z Bukurešti může být člověk do 2 hodin jízdy ve výšce 2.500 m, o tom se nám může v Praze jenom zdát. Asi se tam budu muset vrátit na Ciucas maraton nebo na můj oblíbený ultra trail – Marathon Piatra Craiului, který se běhá první víkend v říjnu a podmínky mohou být letní nebo zimní, podle toho, jak to padne, protože tou dobou se láme v Karpatech sezóna. Na druhou stranu jsem ráda, že tady v Čechách je sportování běžná věc. Všichni kamarádi běhají, lyžují, cestují. V Rumunsku jsou koníčky stále ještě luxus. Život v pohybu a v přírodě láká jen málo nadšenců. Komunita lezců, běžců a aktivních sportovců je relativně malá. Řekla bych, že na to teprve musí přijít."
+year: 2018
 order: 18
 ---
 

@@ -1,6 +1,10 @@
 ---
 title: "Báječné léto za pípou u Tošováka"
 excerpt: "Jémine, kam ten svět spěje? U Tošováka, v horolezecké hospodě v Adršpachu, prý nemá kdo točit pivo! Že by malá rebélie v mém usedlém životě? Proč ne! Tu máš zástěru a flek! Pro ty, co nevědí – myšleno hospodskou kasu. Ani já jsem neměla tušení, o co tu kráčí..."
+date: 2020-07-09
+source:
+  name: "JsmeRab"
+  url: https://jsmerab.cz/za-pipou-u-tosovaka/
 order: 7
 ---
 

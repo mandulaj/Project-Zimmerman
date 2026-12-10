@@ -1,6 +1,10 @@
 ---
 title: "ROZHOVOR: Jízda na jasanových lyžích ze mě dělá básníka"
 excerpt: "Kateřina Mandulová sama sebe popisuje jako horalku a nezávislou cestovatelku. Ve svém portfoliu má několik expedic do velehor po celém světě, běhá maratony a nechybí na tradičních běžkařských akcích u nás. Po cestopisu Vladivostop jí před nedávnem vyšla další kniha – Jasanové básně."
+date: 2018-02-27
+source:
+  name: "Bezkuj.com"
+  url: https://www.bezkuj.com/clanek/13373-rozhovor-jizda-na-jasanovych-lyzich-ze-me-dela-basnika
 order: 19
 ---
 

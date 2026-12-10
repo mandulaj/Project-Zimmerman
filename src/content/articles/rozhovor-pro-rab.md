@@ -1,5 +1,9 @@
 ---
 title: "Rozhovor pro RAB"
+date: 2019-12-02
+source:
+  name: "Horolidi.cz"
+  url: https://www.horolidi.cz/katka-mandulova/
 order: 11
 ---
 

@@ -1,6 +1,10 @@
 ---
 title: "Jasanové mistrovství"
 excerpt: "Říká se, že není důležité vyhrát, ale zúčastnit se. S tím souhlasím, ale stejně raději vyhrávám. Baví mě vyhrávat mazaně. Jedna věc je zatnout zuby, tvrdě makat a prorvat se na první místo..."
+date: 2020-02-01
+source:
+  name: "JsmeRab"
+  url: https://jsmerab.cz/jasanove-mistrovstvi/
 order: 8
 ---
 

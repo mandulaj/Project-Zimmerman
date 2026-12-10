@@ -2,6 +2,10 @@
 title: "Mantry v červeném"
 excerpt: "Co na tom, že se hora Genyen dnes nachází v čínské provincii S-čchuan. Podle staré mapy jsme tu správně v odbojné provincii Kham ve východním Tibetu. A vyrážíme k hoře, na kterou je zakázáno i jen sáhnout..."
 cover: ../../assets/articles/cina/cina1.jpg
+date: 2010-05-10
+source:
+  name: "Hedvábná stezka"
+  url: https://www.hedvabnastezka.cz/putovani-k-posvatne-hore-genyen/
 order: 5
 ---
 
