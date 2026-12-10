@@ -236,3 +236,12 @@ button, input, textarea { font: inherit; color: inherit; }
   100% { transform: rotate(0); }
 }
 @media (prefers-reduced-motion: reduce) { .panel:hover .th::before, .th:hover::before { animation: none; } }
+
+/* ---------- Brief highlight of a section (e.g. contact after clicking the little hitchhiker) ---------- */
+.flash { animation: section-flash 1.6s var(--ease); }
+@keyframes section-flash {
+  0%, 100% { box-shadow: var(--shadow); }
+  25% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent), transparent 35%), 0 0 40px color-mix(in srgb, var(--accent), transparent 55%); background: color-mix(in srgb, var(--accent), var(--panel-bg) 88%); }
+  60% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent), transparent 70%), var(--shadow); }
+}
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }

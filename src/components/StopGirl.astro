@@ -24,6 +24,7 @@
     if (!contact) return;
     contact.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(null, '', '#kontakt');
+    window.dispatchEvent(new CustomEvent('section:flash', { detail: 'kontakt' }));
   });
 
   if (girl && !reduce) {

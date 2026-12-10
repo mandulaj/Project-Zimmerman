@@ -52,7 +52,7 @@ const related = (ids: string[]) =>
           <p class="links">
             <a class="btn" href={b.buy} rel="noopener">{s.books.buy} ↗</a>
           </p>
-          {b.soldOut && <p class="meta">{s.books.soldOut}</p>}
+          {b.soldOut && <p class="meta">{s.books.soldOut} <a href={`${route(lang, 'home') === '/' ? '' : route(lang, 'home')}/#kontakt`}>{s.books.soldOutLink}</a></p>}
           {related(b.related).length > 0 && (
             <div class="related">
               <h3 class="mono">{s.books.related}</h3>

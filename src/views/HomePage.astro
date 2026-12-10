@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import BookShelf from '../components/BookShelf.astro';
 import VideoOverlay from '../components/VideoOverlay.astro';
 import StopGirl from '../components/StopGirl.astro';
+import EventList from '../components/EventList.astro';
+import { upcomingEvents } from '../data/events';
 import { BOOKS } from '../data/books';
 import ArticleCard from '../components/ArticleCard.astro';
 import PhotoCarousel from '../components/PhotoCarousel.astro';
@@ -24,6 +26,7 @@ const s = t(lang);
 const articles = (await getListedArticles(lang)).slice(0, 4);
 const photos = getPhotos(lang);
 const video = BOOKS.find((b) => b.video)?.video;
+const events = upcomingEvents().slice(0, 3);
 
 /** Articles about the trips in the CV (Czech article ids), keyed by the CV year label. */
 const CV_ARTICLES: Record<string, string[]> = {
@@ -94,6 +97,13 @@ const cvLinks = (year: string) =>
       </div>
     </section>
 
+    {events.length > 0 && (
+      <section id="akce" class="section panel glass">
+        <h2 class="section-link th"><a href={route(lang, 'events')}>{s.events.title} <span aria-hidden="true">→</span></a></h2>
+        <EventList events={events} lang={lang} />
+      </section>
+    )}
+
     <section id="galerie" class="section panel glass">
       <h2 class="section-link th"><a href={route(lang, 'gallery')}>{s.gallery.title} <span aria-hidden="true">→</span></a></h2>
       <PhotoCarousel photos={photos} lang={lang} />
@@ -128,6 +138,36 @@ const cvLinks = (year: string) =>
   </div>
 
   <StopGirl />
+
+  <script is:inline>
+    // Briefly highlight a section once it has scrolled into view.
+    (() => {
+      const flash = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const go = () => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
+        const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setTimeout(go, 150); } }, { threshold: 0.6 });
+        io.observe(el);
+        el.addEventListener('animationend', () => el.classList.remove('flash'), { once: true });
+      };
+      window.addEventListener('section:flash', (e) => flash(e.detail));
+      if (location.hash === '#kontakt') addEventListener('load', () => flash('kontakt'));
+    })();
+  </script>
+
+  <script is:inline define:vars={{ events: route(lang, 'events'), articles: route(lang, 'articles') }}>
+    // Links to the old site's sections (mandulova.cz/#Kniha …) still lead somewhere sensible.
+    (() => {
+      const map = { '#Kniha': '#knihy', '#O-mne': '#o-mne', '#Galerie': '#galerie', '#Clanky': '#clanky', '#Kontakt': '#kontakt' };
+      const pages = { '#Chystane-akce': events, '#Blog': articles };
+      const h = location.hash;
+      if (pages[h]) return location.replace(pages[h]);
+      if (map[h]) {
+        history.replaceState(null, '', map[h]);
+        document.querySelector(map[h])?.scrollIntoView();
+      }
+    })();
+  </script>
 </Base>
 
 <style>

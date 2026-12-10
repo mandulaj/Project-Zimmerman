@@ -8,6 +8,7 @@ export const ROUTES = {
   articles: { cs: '/clanky', en: '/en/articles' },
   gallery: { cs: '/galerie', en: '/en/gallery' },
   books: { cs: '/knizky', en: '/en/books' },
+  events: { cs: '/akce', en: '/en/events' },
 } as const;
 export type RouteKey = keyof typeof ROUTES;
 
@@ -87,6 +88,7 @@ export const ui = {
       pager: 'Další články',
       originally: 'Původně vyšlo na',
       comments: 'Reakce a komentáře',
+      rss: 'Odebírat nové články přes RSS',
       commentsCount: 'Komentáře: {n}',
       aiNote: '',
       aiOriginal: '',
@@ -122,7 +124,8 @@ export const ui = {
       kicker: 'Kniha',
       description: 'Knihy Kateřiny Mandulové: Vladivostop a Jasanové básně.',
       buy: 'Koupit na Kosmas.cz',
-      soldOut: 'Na Kosmasu je momentálně rozebráno – zkuste se mi ozvat.',
+      soldOut: 'Na Kosmasu je momentálně rozebráno –',
+      soldOutLink: 'zkuste se mi ozvat.',
       playVideo: '↻ Přehrát video',
       skip: 'Přeskočit ›',
       soundOn: 'Zapnout zvuk',
@@ -136,6 +139,19 @@ export const ui = {
       author:
         'právnička, horalka a nezávislá cestovatelka. Na cestách strávila více než tři roky života. Stopem procestovala Sibiř a Dálný východ, americký divoký západ, jihoamerické Altiplano i poušť Atakama, tibetskou náhorní plošinu, pákistánský Karakoram, kazašskou step i gruzínsko-turecké pohraničí. Často křižuje Evropu, proto i Vás si někdy může stopnout na evropských dálnicích.',
       cover: (t: string) => `Obálka knihy ${t}`,
+    },
+    events: {
+      title: 'Chystané akce',
+      none: 'Teď se nic nechystá.',
+      more: 'Všechny akce →',
+      details: 'Více informací ↗',
+      description: 'Chystané přednášky, křty a akce Kateřiny Mandulové.',
+    },
+    cookies: {
+      text: 'Smím měřit návštěvnost webu (Google Analytics)? Pomůže mi to vědět, co čtete.',
+      accept: 'Přijmout',
+      decline: 'Nepřijímám',
+      settings: 'Cookies',
     },
     lightbox: { label: 'Fotografie', prev: 'Předchozí', next: 'Další', close: 'Zavřít', fromArticle: 'Z článku' },
     notFound: {
@@ -204,6 +220,7 @@ export const ui = {
       pager: 'More articles',
       originally: 'Originally published by',
       comments: 'Reactions & comments',
+      rss: 'Subscribe to new articles via RSS',
       commentsCount: '{n} comments',
       aiNote: 'Translated from Czech with AI.',
       aiOriginal: 'Read the original in Czech',
@@ -239,7 +256,8 @@ export const ui = {
       kicker: 'Book',
       description: 'Books by Kateřina Mandulová: Vladivostop and Jasanové básně (Ash-Wood Poems).',
       buy: 'Buy at Kosmas.cz',
-      soldOut: 'Currently sold out at Kosmas – feel free to get in touch.',
+      soldOut: 'Currently sold out at Kosmas –',
+      soldOutLink: 'feel free to get in touch.',
       playVideo: '↻ Play video',
       skip: 'Skip ›',
       soundOn: 'Turn sound on',
@@ -253,6 +271,19 @@ export const ui = {
       author:
         'lawyer, mountaineer and independent traveller. She has spent more than three years of her life on the road, hitchhiking across Siberia and the Russian Far East, the American Wild West, the South American Altiplano and the Atacama Desert, the Tibetan Plateau, the Karakoram, the Kazakh steppe and the Georgian–Turkish borderlands. She often criss-crosses Europe, so she might one day be thumbing a ride from you.',
       cover: (t: string) => `Cover of the book ${t}`,
+    },
+    events: {
+      title: 'Upcoming events',
+      none: 'Nothing planned right now.',
+      more: 'All events →',
+      details: 'More information ↗',
+      description: 'Upcoming talks, book launches and events with Kateřina Mandulová.',
+    },
+    cookies: {
+      text: 'May I measure visits to this site (Google Analytics)? It helps me know what you read.',
+      accept: 'Accept',
+      decline: 'Decline',
+      settings: 'Cookies',
     },
     lightbox: { label: 'Photo', prev: 'Previous', next: 'Next', close: 'Close', fromArticle: 'From the article' },
     notFound: {
