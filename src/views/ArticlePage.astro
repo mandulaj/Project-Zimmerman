@@ -43,6 +43,12 @@ const showCover = Boolean(cover && coverStem && !(article.body ?? '').includes(`
           {when && <span aria-hidden="true"> · </span>}
           <span>{s.readMin(readingMinutes(article.body))}</span>
         </p>
+        {'translationOf' in article.data && s.articles.aiNote && (
+          <p class="ai-note">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+            <span>{s.articles.aiNote} <a href={alternate} hreflang="cs" lang="cs">{s.articles.aiOriginal} →</a></span>
+          </p>
+        )}
         {source && (
           <p class="meta source">
             {s.articles.originally} <a href={source.url} rel="noopener">{source.name} ↗</a>
@@ -72,6 +78,11 @@ const showCover = Boolean(cover && coverStem && !(article.body ?? '').includes(`
   header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }
   header .chips { margin-top: .75rem; }
   .source { margin-top: -.5rem; }
+  .ai-note {
+    display: flex; gap: .5rem; align-items: center; margin: .25rem 0 .75rem; padding: .45rem .8rem;
+    border-radius: .6rem; background: var(--chip-bg); color: var(--muted); font-family: var(--mono); font-size: .8rem;
+  }
+  .ai-note svg { flex-shrink: 0; }
   .prose :global(img.cover) { margin-top: 0; max-height: 32rem; width: auto; }
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
   .pager a {
