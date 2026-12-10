@@ -1,19 +1,17 @@
 const gulp = require('gulp'),
   less = require('gulp-less'),
   minify = require("gulp-clean-css"),
-  autoprfixer = require('gulp-autoprefixer'),
+  autoprefixer = require('gulp-autoprefixer'),
   jshint = require('gulp-jshint'),
   jsuglify = require('gulp-uglify'),
   plumber = require('gulp-plumber'),
   connect = require('gulp-connect'),
   rename = require('gulp-rename'),
   jade = require('gulp-jade'),
-  imagemin = require('gulp-imagemin'),
   changed = require('gulp-changed'),
   gulpIf = require('gulp-if'),
   del = require('del'),
-  ghPages = require('gulp-gh-pages'),
-  exec = require('child_process').exec;
+  ghPages = require('gulp-gh-pages');
 
 
 var paths = {
@@ -21,7 +19,7 @@ var paths = {
     js: "src/js/**/*js",
     less: "src/less/**/*.less",
     jade: "src/jade/**/*.jade",
-    img: ['src/img/**/*.png', 'src/img/**/*.jpg', 'src/img/**/*.gif', 'src/img/**/*.jpeg', 'src/img/**/*.*'],
+    img: "src/img/**/*",
     articles: "src/data/**"
   },
   output: {
@@ -37,82 +35,83 @@ function isDeploy() {
   return (process.argv.indexOf('deploy') !== -1);
 }
 
-gulp.task('deploy', ['jade', 'less', 'js', 'image', 'articles'], function() {
-  return gulp.src(paths.output.root+"/**/*")
-    .pipe(ghPages());
-});
-
-gulp.task('connect', function() {
+function serve(done) {
   connect.server({
     root: paths.output.root,
     livereload: true
   });
-});
+  done();
+}
 
-
-gulp.task("less", function() {
+function styles() {
   return gulp.src(paths.input.less)
     .pipe(plumber())
     .pipe(less())
-    .pipe(autoprfixer())
-    .pipe(gulpIf(isDeploy(),minify()))
+    .pipe(autoprefixer())
+    .pipe(gulpIf(isDeploy(), minify()))
     .pipe(rename({
       extname: ".css"
     }))
     .pipe(gulp.dest(paths.output.css))
     .pipe(connect.reload());
+}
 
-});
+function rootFiles() {
+  return gulp.src(["CNAME", ".gitignore"])
+    .pipe(gulp.dest(paths.output.root));
+}
 
-gulp.task("jade", function() {
-  gulp.src("CNAME").pipe(gulp.dest(paths.output.root));
-  gulp.src(".gitignore").pipe(gulp.dest(paths.output.root));
+function templates() {
   return gulp.src(paths.input.jade)
     .pipe(plumber())
     .pipe(jade())
     .pipe(gulp.dest(paths.output.root))
     .pipe(connect.reload());
-});
+}
 
-gulp.task("js", function() {
+function scripts() {
   return gulp.src(paths.input.js)
     .pipe(plumber())
     .pipe(jshint())
-    .pipe(gulpIf(isDeploy(),jsuglify()))
+    .pipe(gulpIf(isDeploy(), jsuglify()))
     .pipe(rename({
       extname: ".js"
     }))
     .pipe(gulp.dest(paths.output.js))
     .pipe(connect.reload());
-});
+}
 
-gulp.task("image", function() {
-  return gulp.src(paths.input.img)
-    .pipe(plumber())
+function images() {
+  return gulp.src(paths.input.img, {encoding: false})
     .pipe(changed(paths.output.img))
-    .pipe(imagemin([
-      imagemin.gifsicle({interlaced: true}),
-      imagemin.jpegtran({progressive: true}),
-      imagemin.optipng({optimizationLevel: 5})
-    ]))
     .pipe(gulp.dest(paths.output.img));
-});
+}
 
-gulp.task("articles", function(){
+function articles() {
   return gulp.src(paths.input.articles)
     .pipe(gulp.dest(paths.output.articles));
-});
+}
 
-gulp.task("watch", function() {
-  gulp.watch(paths.input.less, ['less']);
-  gulp.watch(paths.input.js, ['js']);
-  gulp.watch(paths.input.jade, ['jade']);
-  gulp.watch(paths.input.img, ['image']);
-  gulp.watch(paths.input.articles, ['articles']);
-});
+function watch() {
+  gulp.watch(paths.input.less, styles);
+  gulp.watch(paths.input.js, scripts);
+  gulp.watch(paths.input.jade, templates);
+  gulp.watch(paths.input.img, images);
+  gulp.watch(paths.input.articles, articles);
+}
 
-gulp.task("clean", function() {
+function clean() {
   return del([paths.output.root]);
-});
+}
 
-gulp.task('default', ["connect", "less", "jade", "js", "image","articles", "watch"]);
+const build = gulp.parallel(rootFiles, templates, styles, scripts, images, articles);
+
+function publish() {
+  return gulp.src(paths.output.root + "/**/*")
+    .pipe(ghPages());
+}
+
+exports.clean = clean;
+exports.build = build;
+exports.deploy = gulp.series(clean, build, publish);
+exports.default = gulp.series(build, serve, watch);
