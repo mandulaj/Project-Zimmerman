@@ -15,7 +15,7 @@ const s = t(Astro.props.lang).lightbox;
 
 <dialog class="lightbox" aria-label={s.label}>
   <figure>
-    <img alt="" />
+    <img alt="" draggable="false" />
     <figcaption>
       <span><span class="lb-title"></span> <span class="lb-date"></span></span>
       <a class="lb-article" hidden><span class="lb-from">{s.fromArticle}:</span> <span class="lb-article-title"></span> →</a>
@@ -28,6 +28,16 @@ const s = t(Astro.props.lang).lightbox;
 </dialog>
 
 <script>
+  // Make casual saving harder (it can't be prevented entirely): no context menu ("Save image as…")
+  // and no dragging for photos in the viewer, the gallery, the carousel and articles.
+  const PROTECTED = '.lightbox img, .photo-grid img, .carousel img, .prose img, .book-3d';
+  document.addEventListener('contextmenu', (e) => {
+    if ((e.target as Element | null)?.closest?.(PROTECTED)) e.preventDefault();
+  });
+  document.addEventListener('dragstart', (e) => {
+    if ((e.target as Element | null)?.closest?.(PROTECTED)) e.preventDefault();
+  });
+
   const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
   if (dialog) {
     const img = dialog.querySelector('img')!;

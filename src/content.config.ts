@@ -8,6 +8,8 @@ const base = ({ image }: SchemaContext) =>
     title: z.string(),
     excerpt: z.string().optional(),
     cover: image().optional(),
+    // Which part of the cover to keep when it is cropped (CSS object-position), e.g. "50% 15%".
+    coverPosition: z.string().optional(),
     // Optional accent colour override; normally assigned from the palette in src/lib/articles.ts.
     color: z.string().optional(),
     // Optional publication date. Shown only when present.

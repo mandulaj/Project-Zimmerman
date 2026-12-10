@@ -5,7 +5,7 @@
  * Article data for the previews is embedded once per page as JSON.
  */
 import { getImage } from 'astro:assets';
-import { getListedArticles, articleWhen, excerptOf } from '../lib/articles';
+import { getListedArticles, articleWhen, coverFocus, excerptOf } from '../lib/articles';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -15,7 +15,7 @@ const { lang } = Astro.props;
 const s = t(lang);
 
 const items = await getListedArticles(lang);
-const previews: Record<string, { title: string; excerpt?: string; meta: string; img?: string }> = {};
+const previews: Record<string, { title: string; excerpt?: string; meta: string; img?: string; pos?: string }> = {};
 for (const { entry, href } of items) {
   const when = articleWhen(entry, lang);
   const excerpt = excerptOf(entry);
@@ -24,6 +24,7 @@ for (const { entry, href } of items) {
     excerpt: excerpt && excerpt.length > 180 ? `${excerpt.slice(0, 177).trimEnd()}…` : excerpt,
     meta: [when?.label, entry.data.source?.name].filter(Boolean).join(' · '),
     img: entry.data.cover ? (await getImage({ src: entry.data.cover, width: 360, format: 'webp' })).src : undefined,
+    pos: coverFocus(entry),
   };
 }
 ---
@@ -40,7 +41,7 @@ for (const { entry, href } of items) {
   const dataEl = document.getElementById('link-previews');
   const card = document.getElementById('link-preview')!;
   const { previews, imageLabel } = JSON.parse(dataEl?.textContent || '{"previews":{}}') as {
-    previews: Record<string, { title: string; excerpt?: string; meta: string; img?: string }>;
+    previews: Record<string, { title: string; excerpt?: string; meta: string; img?: string; pos?: string }>;
     imageLabel: string;
   };
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -62,7 +63,7 @@ for (const { entry, href } of items) {
     if (kind.type === 'article') {
       const p = previews[kind.key];
       card.innerHTML =
-        (p.img ? `<img src="${p.img}" alt="" />` : '') +
+        (p.img ? `<img src="${p.img}" alt=""${p.pos ? ` style="object-position:${esc(p.pos)}"` : ''} />` : '') +
         `<div class="lp-body"><strong>${esc(p.title)}</strong>` +
         (p.meta ? `<span class="lp-meta">${esc(p.meta)}</span>` : '') +
         (p.excerpt ? `<p>${esc(p.excerpt)}</p>` : '') + '</div>';

@@ -119,6 +119,7 @@ async function main() {
     const fm = {
       title: out.title,
       cover: data.cover,
+      coverPosition: data.coverPosition,
       date: data.date,
       year: data.year,
       order: data.order,

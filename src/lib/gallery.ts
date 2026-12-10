@@ -1,7 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import { route, type Lang } from '../i18n';
 import data from '../data/gallery.json';
-import { articleYear, getCsArticles, getTranslations } from './articles';
+import { articleYear, coverFocus, coverPath, getCsArticles, getTranslations } from './articles';
 
 interface PhotoData {
   file: string;
@@ -17,6 +17,8 @@ export interface Photo {
   year: number;
   tags: string[];
   image: ImageMetadata;
+  /** Crop focus for the thumbnail (CSS object-position). */
+  position?: string;
   /** Article the photo comes from (photos collected from articles). */
   article?: { title: string; href: string };
 }
@@ -73,14 +75,15 @@ export async function getArticlePhotos(lang: Lang = 'cs'): Promise<Photo[]> {
       const mod = articleFiles[key];
       if (!mod || seen.has(key) || !isPhoto(key)) return;
       seen.add(key);
-      photos.push({ file: key, title: article.title, year, tags: [], image: mod.default, article });
+      const img = mod.default;
+      const position = key === coverKey ? coverFocus(a) : img.height > img.width ? '50% 25%' : undefined;
+      photos.push({ file: key, title: article.title, year, tags: [], image: img, article, position });
     };
 
+    const coverKey = coverPath(a)?.replace('../../assets/', '../assets/');
     for (const m of (a.body ?? '').matchAll(MD_IMAGE)) add(`../assets/articles/${m[2]}`);
-    if (a.data.cover) {
-      const key = Object.keys(articleFiles).find((k) => articleFiles[k].default.src === a.data.cover!.src);
-      if (key) add(key);
-    }
+    const cover = coverPath(a);
+    if (cover?.startsWith('../../assets/articles/')) add(cover.replace('../../assets/', '../assets/'));
   }
   return photos.sort(byYear);
 }

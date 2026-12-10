@@ -18,12 +18,14 @@
     "translate": "node scripts/translate.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
     "astro": "^7.5.0",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
     "typescript": "^6.0.3",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"

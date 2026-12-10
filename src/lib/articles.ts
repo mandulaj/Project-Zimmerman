@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { readFileSync } from 'node:fs';
 import { LOCALE, route, type Lang } from '../i18n';
 
 export type CsArticle = CollectionEntry<'articles'>;
@@ -119,6 +120,27 @@ export function plainText(md: string | undefined): string {
     .replace(/[#>*_`~|-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Crop focus for the cover: explicit `coverPosition`, else upper part for portrait photos. */
+export function coverFocus(a: AnyArticle): string | undefined {
+  const c = a.data.cover;
+  if (!c) return undefined;
+  return a.data.coverPosition ?? (c.height > c.width ? '50% 25%' : undefined);
+}
+
+/**
+ * The `cover:` path exactly as written in the article's frontmatter (e.g.
+ * "../../assets/articles/x/y.jpg"). Used instead of reading `data.cover.src`: touching an
+ * image's `.src` makes Astro publish the original, unoptimized file.
+ */
+export function coverPath(a: AnyArticle): string | undefined {
+  if (!a.data.cover || !a.filePath) return undefined;
+  try {
+    return readFileSync(a.filePath, 'utf8').match(/^cover:\s*["']?([^"'\n]+?)["']?\s*$/m)?.[1];
+  } catch {
+    return undefined;
+  }
 }
 
 /**

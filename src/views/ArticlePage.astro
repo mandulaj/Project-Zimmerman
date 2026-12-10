@@ -2,7 +2,8 @@
 import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { accentFor, articleWhen, excerptOf, readingMinutes, type AnyArticle } from '../lib/articles';
+import EchoThread from '../components/EchoThread.astro';
+import { accentFor, articleWhen, coverPath, excerptOf, readingMinutes, sourceId, type AnyArticle } from '../lib/articles';
 import { t, route, type Lang } from '../i18n';
 
 export interface Neighbour {
@@ -28,8 +29,8 @@ const when = articleWhen(article, lang);
 const { Content } = await render(article);
 const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
 // Show the cover at the top unless the article text already contains that picture.
-const coverStem = cover?.src.split('/').pop()?.split(/[.?]/)[0];
-const showCover = Boolean(cover && coverStem && !(article.body ?? '').includes(`/${coverStem}.`));
+const coverFile = coverPath(article);
+const showCover = Boolean(cover && coverFile && !(article.body ?? '').includes(coverFile));
 ---
 
 <Base lang={lang} title={title} description={excerpt} image={ogImage} alternate={alternate}>
@@ -64,6 +65,12 @@ const showCover = Boolean(cover && coverStem && !(article.body ?? '').includes(`
       </div>
     </article>
 
+    <section id="comments" class="panel glass comments" aria-labelledby="comments-title">
+      <h2 id="comments-title" class="th">{s.articles.comments}</h2>
+      {/* one thread per article, shared by the Czech and English versions */}
+      <EchoThread pageId={sourceId(article)} pageTitle={title} pageUrl={new URL(Astro.url.pathname, Astro.site).href} />
+    </section>
+
     {(newer || older) && (
       <nav class="pager" aria-label={s.articles.pager}>
         {newer ? <a class="glass" href={newer.href} data-preview><span class="meta">{s.articles.newer}</span><span>{newer.title}</span></a> : <span />}
@@ -84,7 +91,10 @@ const showCover = Boolean(cover && coverStem && !(article.body ?? '').includes(`
   }
   .ai-note svg { flex-shrink: 0; }
   .prose :global(img.cover) { margin-top: 0; max-height: 32rem; width: auto; }
-  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  /* the widget's menus/pickers can extend below the box: keep it above the pager */
+  .comments { margin-top: 1.5rem; position: relative; z-index: 2; scroll-margin-top: 5rem; }
+  .comments h2 { font-size: 1.4rem; }
+  .pager { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
   .pager a {
     display: grid; gap: .25rem; padding: 1rem 1.25rem; border-radius: 1rem;
     text-decoration: none; color: var(--text); font-weight: 600;
