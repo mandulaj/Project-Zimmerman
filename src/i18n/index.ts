@@ -108,7 +108,7 @@ export const ui = {
       sending: 'Odesílám…',
       ok: 'Hurá! Děkuji za vaši zprávu.',
       error: 'Zprávu se nepodařilo odeslat. Zkuste to prosím později.',
-      elsewhere: 'Napište mi zprávu, nebo mě najdete na Facebooku:',
+      elsewhere: 'Napište mi zprávu, nebo mě najdete tady:',
     },
     books: {
       title: 'Knížky',
@@ -129,7 +129,7 @@ export const ui = {
         'právnička, horalka a nezávislá cestovatelka. Na cestách strávila více než tři roky života. Stopem procestovala Sibiř a Dálný východ, americký divoký západ, jihoamerické Altiplano i poušť Atakama, tibetskou náhorní plošinu, pákistánský Karakoram, kazašskou step i gruzínsko-turecké pohraničí. Často křižuje Evropu, proto i Vás si někdy může stopnout na evropských dálnicích.',
       cover: (t: string) => `Obálka knihy ${t}`,
     },
-    lightbox: { label: 'Fotografie', prev: 'Předchozí', next: 'Další', close: 'Zavřít' },
+    lightbox: { label: 'Fotografie', prev: 'Předchozí', next: 'Další', close: 'Zavřít', fromArticle: 'Z článku' },
     notFound: {
       title: 'Stránka nenalezena',
       heading: 'Tady nic není',
@@ -217,7 +217,7 @@ export const ui = {
       sending: 'Sending…',
       ok: 'Thank you for your message!',
       error: 'The message could not be sent. Please try again later.',
-      elsewhere: 'Send me a message, or find me on Facebook:',
+      elsewhere: 'Send me a message, or find me here:',
     },
     books: {
       title: 'Books',
@@ -238,7 +238,7 @@ export const ui = {
         'lawyer, mountaineer and independent traveller. She has spent more than three years of her life on the road, hitchhiking across Siberia and the Russian Far East, the American Wild West, the South American Altiplano and the Atacama Desert, the Tibetan Plateau, the Karakoram, the Kazakh steppe and the Georgian–Turkish borderlands. She often criss-crosses Europe, so she might one day be thumbing a ride from you.',
       cover: (t: string) => `Cover of the book ${t}`,
     },
-    lightbox: { label: 'Photo', prev: 'Previous', next: 'Next', close: 'Close' },
+    lightbox: { label: 'Photo', prev: 'Previous', next: 'Next', close: 'Close', fromArticle: 'From the article' },
     notFound: {
       title: 'Page not found',
       heading: 'Nothing here',

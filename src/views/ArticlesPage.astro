@@ -23,7 +23,7 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
     <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
     <article class="panel glass">
       <header>
-        <h1>{a.title}</h1>
+        <h1 class="th">{a.title}</h1>
         <p class="meta">{a.intro}</p>
         {anyFallback && a.onlyCzechNote && <p class="meta">{a.onlyCzechNote}</p>}
       </header>
