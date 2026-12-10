@@ -1,4 +1,9 @@
 ---
+/**
+ * Contact form, delivered by Web3Forms (https://web3forms.com) to the inbox tied to the
+ * access key in src/lib/site.ts. Spam protection: Web3Forms' `botcheck` honeypot, its
+ * server-side filtering, and a client-side time trap (instant submits are bots).
+ */
 import { SITE } from '../lib/site';
 import { t, type Lang } from '../i18n';
 
@@ -6,24 +11,29 @@ interface Props {
   lang: Lang;
 }
 const c = t(Astro.props.lang).contact;
+const { endpoint, accessKey } = SITE.web3forms;
 ---
 
-<form class="contact" action={SITE.formspree} method="POST" data-contact data-sending={c.sending} data-ok={c.ok} data-error={c.error}>
+<form class="contact" action={endpoint} method="POST" data-contact data-sending={c.sending} data-ok={c.ok} data-error={c.error}>
+  <input type="hidden" name="access_key" value={accessKey} />
+  <input type="hidden" name="subject" value={c.subject} />
+  <input type="hidden" name="from_name" value="mandulova.cz" />
   <div class="row">
     <label>
       <span>{c.name}</span>
-      <input type="text" name="Jméno" autocomplete="name" required />
+      <input type="text" name="name" autocomplete="name" required />
     </label>
     <label>
       <span>{c.email}</span>
-      <input type="email" name="_replyto" autocomplete="email" required />
+      <input type="email" name="email" autocomplete="email" required />
     </label>
   </div>
   <label>
     <span>{c.message}</span>
-    <textarea name="Zpráva" rows="6" required></textarea>
+    <textarea name="message" rows="6" required></textarea>
   </label>
-  <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+  <!-- honeypot: humans never see or tick this; Web3Forms rejects submissions where it is checked -->
+  <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <div class="actions">
     <button class="btn" type="submit">{c.send}</button>
     <p class="status" role="status" aria-live="polite"></p>
@@ -31,11 +41,19 @@ const c = t(Astro.props.lang).contact;
 </form>
 
 <script>
+  const loadedAt = Date.now();
   document.querySelectorAll<HTMLFormElement>('form[data-contact]').forEach((form) => {
     const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const done = (ok: boolean) => {
+      status.textContent = (ok ? form.dataset.ok : form.dataset.error) ?? '';
+      status.dataset.state = ok ? 'ok' : 'error';
+    };
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      // Time trap: a form filled and sent within 3 s of loading is a bot – pretend it worked.
+      if (Date.now() - loadedAt < 3000) { form.reset(); return done(true); }
       button.disabled = true;
       status.textContent = form.dataset.sending ?? '';
       status.dataset.state = '';
@@ -46,13 +64,11 @@ const c = t(Astro.props.lang).contact;
           headers: { Accept: 'application/json' },
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || (data.ok === undefined && !data.success)) throw new Error('send failed');
+        if (!res.ok || data.success !== true) throw new Error(data.message || 'send failed');
         form.reset();
-        status.textContent = form.dataset.ok ?? '';
-        status.dataset.state = 'ok';
+        done(true);
       } catch {
-        status.textContent = form.dataset.error ?? '';
-        status.dataset.state = 'error';
+        done(false);
       } finally {
         button.disabled = false;
       }
