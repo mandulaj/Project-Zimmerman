@@ -72,7 +72,12 @@ const links = Boolean(hrefFor);
     content: ''; position: absolute; left: .5rem; right: .5rem; top: .5rem; height: 2px;
     background: var(--divider); border-radius: 2px;
   }
-  li { position: relative; }
+  /* optional highlighted range (set via --range-from / --range-width) */
+  ol::after {
+    content: ''; position: absolute; top: .5rem; height: 2px; border-radius: 2px; pointer-events: none;
+    left: var(--range-from, 0); width: var(--range-width, 0); background: var(--accent);
+  }
+  li { position: relative; z-index: 1; }
   .node {
     display: grid; justify-items: center; gap: .15rem; padding: 0 .35rem;
     background: none; border: 0; cursor: pointer;

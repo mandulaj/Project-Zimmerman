@@ -14,7 +14,7 @@ const a = s.articles;
 const items = await getListedArticles(lang);
 const anyFallback = items.some((i) => i.lang !== lang);
 
-const years = [...new Set(items.map((i) => articleYear(i.entry)).filter((y): y is number => y !== undefined))].sort((x, y) => x - y);
+const years = [...new Set(items.map((i) => articleYear(i.entry)).filter((y): y is number => y !== undefined))].sort((x, y) => y - x); // newest first
 const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) === undefined) ? [...years, 'undated'] : years;
 ---
 
@@ -70,12 +70,12 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
 </Base>
 
 <script>
+  import { initYearTimeline, inYearRange, yearSelFromUrl, yearSelToUrl } from '../scripts/yearRange';
   const list = document.getElementById('article-list')!;
   const cards = [...list.querySelectorAll<HTMLLIElement>('li.card')];
   const input = document.getElementById('q') as HTMLInputElement;
   const sortSel = document.getElementById('sort') as HTMLSelectElement;
   const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
-  const yearBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-timeline] [data-year]')];
   const empty = document.querySelector<HTMLElement>('.empty')!;
   const count = document.querySelector<HTMLElement>('.count')!;
   const undatedLabel = list.dataset.undated ?? '';
@@ -86,7 +86,7 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
   const store = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
   const state = {
     q: params.get('q') ?? '',
-    year: params.get('year') ?? '',
+    ...yearSelFromUrl(params),
     sort: params.get('sort') ?? stored('articles-sort') ?? 'date',
     view: params.get('view') ?? stored('articles-view') ?? 'list',
   };
@@ -100,11 +100,13 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
     featured: (x, y) => Number(!!y.dataset.featured) - Number(!!x.dataset.featured) || byDate(x, y),
   };
 
+  const timeline = initYearTimeline(state, (sel) => { state.from = sel.from; state.to = sel.to; render(); });
+
   function render() {
     const terms = fold(state.q).split(/\s+/).filter(Boolean);
     const matches = (li: HTMLElement) =>
       terms.every((t) => (li.dataset.search ?? '').includes(t)) &&
-      (!state.year || (state.year === 'undated' ? !li.dataset.year : li.dataset.year === state.year));
+      inYearRange(state, li.dataset.year || 'undated');
 
     const sorted = [...cards].sort(comparators[state.sort] ?? byDate);
     list.querySelectorAll('.year-heading').forEach((h) => h.remove());
@@ -130,15 +132,16 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
     }
 
     empty.hidden = shown > 0;
-    count.textContent = terms.length || state.year ? `${shown} / ${cards.length}` : '';
+    count.textContent = terms.length || state.from ? `${shown} / ${cards.length}` : '';
     list.classList.toggle('view-grid', state.view === 'grid');
     viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
-    yearBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.year === state.year)));
+    timeline.refresh(state);
     sortSel.value = state.sort;
 
     const url = new URL(location.href);
     const set = (k: string, v: string, def: string) => (v && v !== def ? url.searchParams.set(k, v) : url.searchParams.delete(k));
-    set('q', state.q, ''); set('year', state.year, ''); set('sort', state.sort, 'date'); set('view', state.view, 'list');
+    yearSelToUrl(url, state);
+    set('q', state.q, ''); set('sort', state.sort, 'date'); set('view', state.view, 'list');
     history.replaceState(null, '', url);
   }
 
@@ -146,10 +149,6 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
   input.addEventListener('input', () => { state.q = input.value; render(); });
   sortSel.addEventListener('change', () => { state.sort = sortSel.value; store('articles-sort', state.sort); render(); });
   viewBtns.forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.view!; store('articles-view', state.view); render(); }));
-  yearBtns.forEach((b) => b.addEventListener('click', () => {
-    state.year = b.dataset.year === state.year ? '' : (b.dataset.year ?? '');
-    render();
-  }));
   render();
 </script>
 
