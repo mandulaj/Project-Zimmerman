@@ -16,8 +16,23 @@ npm run translate  # translate new/changed articles to English with Claude (need
 
 ## Deployment
 
-Every push to `master` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to the
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to the
 `gh-pages` branch served by GitHub Pages (custom domain `mandulova.cz`).
+
+Branches: `main` (this site, default), `old_website` (source of the old Gulp/Jade site, formerly `master`),
+`gh-pages` (published build – don't edit by hand).
+
+### Going back to the old site
+
+The last deploy of the old site is tagged `old-site-deploy` (its source: `old-site-source` / `old_website`).
+
+```bash
+gh workflow disable "Build and deploy"                 # stop main from redeploying the new site
+git push --force origin old-site-deploy:gh-pages       # publish the old site again (live within ~1 min)
+```
+
+To return to the new site: `gh workflow enable "Build and deploy"` and re-run it (`gh workflow run "Build and deploy"`)
+or push to `main`.
 
 ## Languages
 
@@ -75,6 +90,21 @@ Each year gets its own page (`/galerie/2009`).
 
 Covers, descriptions (CS/EN), ISBN, Kosmas links and related articles for `/knizky`.
 `/knizky#vladivostop` plays the intro video first (with a skip button).
+
+### Events – `src/data/events.ts`
+
+Upcoming talks, book launches etc. for `/akce` (`/en/events`). Empty list → the page says
+"Teď se nic nechystá." While there are upcoming events, a "Chystané akce" box also appears on the
+home page under "O mně". Past events disappear automatically.
+
+### Feeds, sitemap, analytics
+
+- RSS: `/clanky/rss.xml` and `/en/articles/rss.xml` (button on the articles page).
+- `sitemap-index.xml` (via `@astrojs/sitemap`) and `robots.txt`.
+- Google Analytics loads only after the visitor accepts it in the cookie banner
+  (`src/components/CookieBanner.astro`; the footer's "Cookies" link reopens it).
+- Images are resized to max 2000 px, quality 78, stripped of metadata and stamped with a copyright
+  EXIF by `src/lib/image-service.mjs`; originals in `src/assets` are never published.
 
 ### Site settings – `src/lib/site.ts`
 
