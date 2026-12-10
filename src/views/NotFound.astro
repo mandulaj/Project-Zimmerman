@@ -1,31 +1,49 @@
 ---
+/**
+ * Not-found page. GitHub Pages serves one 404.html for every missing URL, so it contains both
+ * languages; the English block is shown (and the page switched to English) for /en/… URLs.
+ */
 import Base from '../layouts/Base.astro';
-import { t, route, type Lang } from '../i18n';
+import { t, route, LANGS, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const s = t(lang);
 ---
 
-<Base lang={lang} title={s.notFound.title}>
+<Base lang={lang} title={t(lang).notFound.title}>
   <div class="wrap-narrow section">
-    <article class="panel glass center">
-      <p class="code mono">404</p>
-      <h1>{s.notFound.heading}</h1>
-      <p>{s.notFound.text}</p>
-      <p class="links">
-        <a class="btn" href={route(lang, 'home')}>{s.home}</a>
-        <a class="btn btn-ghost" href={route(lang, 'articles')}>{s.nav.articles}</a>
-        <a class="btn btn-ghost" href={route(lang, 'gallery')}>{s.nav.gallery}</a>
-      </p>
-    </article>
+    {LANGS.map((l) => {
+      const s = t(l);
+      return (
+        <article class="panel glass center" data-404-lang={l} lang={l} hidden={l !== lang}>
+          <p class="code mono">404</p>
+          <h1>{s.notFound.heading}</h1>
+          <p>{s.notFound.text}</p>
+          <p class="links">
+            <a class="btn" href={route(l, 'home')}>{s.home}</a>
+            <a class="btn btn-ghost" href={route(l, 'articles')}>{s.nav.articles}</a>
+            <a class="btn btn-ghost" href={route(l, 'gallery')}>{s.nav.gallery}</a>
+          </p>
+        </article>
+      );
+    })}
   </div>
 </Base>
 
+<script is:inline define:vars={{ en: t('en').notFound.title }}>
+  if (location.pathname.startsWith('/en/') || location.pathname === '/en') {
+    document.querySelector('[data-404-lang="cs"]')?.setAttribute('hidden', '');
+    document.querySelector('[data-404-lang="en"]')?.removeAttribute('hidden');
+    document.documentElement.lang = 'en';
+    document.title = document.title.replace(/^[^·]+/, en + ' ');
+  }
+</script>
+
 <style>
   .center { text-align: center; }
+  .center[hidden] { display: none; }
   .code { font-size: 4rem; font-weight: 700; color: var(--accent); margin: 0; line-height: 1; }
   .links { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
 </style>
