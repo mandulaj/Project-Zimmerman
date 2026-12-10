@@ -1,0 +1,24 @@
+---
+import { SITE } from '../lib/site';
+/**
+ * Reactions and comments (EchoThread) under an article.
+ * pageId should be stable and shared between languages so both versions use one thread.
+ */
+interface Props {
+  pageId: string;
+  pageTitle: string;
+  pageUrl: string;
+}
+
+const { pageId, pageTitle, pageUrl } = Astro.props;
+---
+
+<div
+  id="echothread"
+  data-shortname={SITE.echothread.shortname}
+  data-api-key={SITE.echothread.apiKey}
+  data-page-url={pageUrl}
+  data-identifier={pageId}
+  data-page-title={pageTitle}
+></div>
+<script is:inline async src="https://cdn.echothread.io/widget.js"></script>
