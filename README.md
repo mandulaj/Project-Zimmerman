@@ -16,8 +16,14 @@ npm run translate  # translate new/changed articles to English with Claude (need
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to the
-`gh-pages` branch served by GitHub Pages (custom domain `mandulova.cz`).
+Every push to `main` runs `.github/workflows/deploy.yml`: `npm ci` → `astro check` → `astro build` → publish
+`dist/` to the `gh-pages` branch served by GitHub Pages (custom domain `mandulova.cz`). If the check or build
+fails, nothing is published and the live site stays as it was. Pull requests are build-tested without
+deploying.
+
+Editing content directly on github.com (new article, photos, gallery, events) is described in Czech in
+[NAVOD.md](NAVOD.md); a ready-to-copy article template is `src/content/articles/_sablona.md` (files starting
+with `_` are ignored by the site).
 
 Branches: `main` (this site, default), `old_website` (source of the old Gulp/Jade site, formerly `master`),
 `gh-pages` (published build – don't edit by hand).

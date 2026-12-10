@@ -67,7 +67,7 @@ async function existingTranslations() {
 }
 
 async function main() {
-  const files = (await readdir(SRC)).filter((f) => f.endsWith('.md')).sort();
+  const files = (await readdir(SRC)).filter((f) => f.endsWith('.md') && !f.startsWith('_')).sort();
   const existing = await existingTranslations();
   const todo = [];
   for (const f of files) {

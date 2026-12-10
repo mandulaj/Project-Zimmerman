@@ -1,34 +1,46 @@
 name: Build and deploy
 
+# Every change is built first. Only if the check and the build succeed is the result published,
+# so a broken article or a missing image can never take the live site down – the previous
+# version simply stays online and GitHub reports the failed run (e-mail + red ✗ on the commit).
 on:
   push:
     branches: [main]
+  pull_request: # build-test only, never deploys
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: deploy
-  cancel-in-progress: true
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
 
       - run: npm ci
 
-      - run: npm run build
+      # Validates the content (article frontmatter, image paths, types) before building.
+      - name: Check
+        run: npm run check
 
-      # Publish dist/ to the gh-pages branch, which GitHub Pages already serves.
-      - uses: peaceiris/actions-gh-pages@v4
+      - name: Build
+        run: npm run build
+
+      # Publish dist/ to the gh-pages branch that GitHub Pages serves – only for main, only after
+      # a successful build.
+      - name: Deploy
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
