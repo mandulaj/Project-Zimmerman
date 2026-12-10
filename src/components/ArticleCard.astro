@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import { accentFor, articleTime, articleWhen, articleYear, coverFocus, excerptOf, fold, readingMinutes, sourceId, type ListedArticle } from '../lib/articles';
+import { route } from '../i18n';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  item: ListedArticle;
+  /** Language of the page the card is shown on. */
+  lang: Lang;
+  searchText?: string;
+}
+
+const { item, lang, searchText } = Astro.props;
+const { title, cover, featured } = item.entry.data;
+const excerpt = excerptOf(item.entry);
+const color = await accentFor(item.entry);
+const when = articleWhen(item.entry, lang);
+const s = t(lang);
+const foreign = item.lang !== lang;
+// Comment thread (shared by both languages, keyed by the Czech article)
+const threadId = sourceId(item.entry);
+const threadUrl = new URL(route('cs', 'articles', threadId), Astro.site).href;
+---
+
+<li
+  class:list={['card', { featured }]}
+  style={`--card-accent: ${color}`}
+  data-search={searchText}
+  data-year={articleYear(item.entry) ?? ''}
+  data-time={articleTime(item.entry) ?? ''}
+  data-order={item.entry.data.order}
+  data-title={fold(title)}
+  data-featured={featured ? '1' : undefined}
+  data-thread-id={threadId}
+  data-thread-url={threadUrl}
+  data-thread-title={title}
+>
+  <a href={item.href} hreflang={foreign ? item.lang : undefined}>
+    {cover && (
+      <Image src={cover} alt="" widths={[320, 640]} sizes="(max-width: 600px) 100vw, 20rem" class="thumb" style={coverFocus(item.entry) ? `object-position: ${coverFocus(item.entry)}` : undefined} />
+    )}
+    <div class="body">
+      {featured && <span class="star mono">★ {s.articles.featured}</span>}
+      <h3 lang={foreign ? item.lang : undefined}>{title}</h3>
+      <p class="meta">
+        {foreign && <span class="badge">{s.articles.onlyCzech}</span>}
+        {when && <time datetime={when.iso}>{when.label}</time>}
+        {when && <span aria-hidden="true"> · </span>}
+        <span>{s.readMin(readingMinutes(item.entry.body))}</span>
+        <span class="comment-count" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+          <span class="n"></span>
+        </span>
+      </p>
+      {excerpt && <p class="excerpt" lang={foreign ? item.lang : undefined}>{excerpt}</p>}
+    </div>
+  </a>
+</li>
+
+<style>
+  .card {
+    list-style: none;
+    border-radius: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-left: 5px solid var(--card-accent, var(--accent));
+    overflow: hidden;
+    transition: background .2s, transform .2s var(--ease), box-shadow .2s;
+  }
+  .card:hover { background: var(--card-hover); transform: translateY(-2px); }
+  .card[hidden] { display: none; }
+  .card.featured {
+    border-color: var(--card-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--card-accent), transparent 55%), var(--shadow);
+  }
+  a { display: flex; gap: 1.25rem; padding: 1rem 1.25rem; color: inherit; text-decoration: none; height: 100%; }
+  .thumb { width: 12rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .6rem; flex-shrink: 0; }
+  .body { min-width: 0; }
+  h3 { margin: 0 0 .25rem; }
+  .meta { margin-bottom: .5rem; }
+  .star {
+    display: inline-block; margin-bottom: .35rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--card-accent);
+  }
+  .comment-count {
+    display: inline-flex; align-items: center; gap: .25rem; margin-left: .6rem;
+    padding: 0 .45rem; border-radius: 999px; background: var(--chip-bg); color: var(--card-accent, var(--accent));
+    font-weight: 700; vertical-align: 1px;
+  }
+  .comment-count[hidden] { display: none; }
+  .badge {
+    display: inline-block; margin-right: .5rem; padding: 0 .45rem; border-radius: .35rem;
+    background: var(--chip-bg); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .excerpt {
+    margin: 0; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* Grid view (set on the list by ArticlesPage): small cards side by side */
+  :global(.view-grid) .card { border-left-width: 1px; border-top: 5px solid var(--card-accent, var(--accent)); }
+  :global(.view-grid) a { flex-direction: column; gap: .75rem; padding: 0 0 1rem; }
+  :global(.view-grid) .thumb { width: 100%; border-radius: 0; aspect-ratio: 16 / 10; }
+  :global(.view-grid) .body { padding: 0 1rem; }
+  :global(.view-grid) h3 { font-size: 1.1rem; }
+  :global(.view-grid) .excerpt { -webkit-line-clamp: 4; line-clamp: 4; font-size: .95rem; }
+  :global(.view-grid) .card:not(:has(.thumb)) a { padding-top: 1rem; }
+
+  @media (max-width: 600px) {
+    a { flex-direction: column; gap: .75rem; }
+    .thumb { width: 100%; }
+  }
+</style>

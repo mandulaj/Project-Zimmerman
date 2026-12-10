@@ -1,0 +1,78 @@
+---
+/**
+ * Fills in comment counts (EchoThread) on article cards: elements with `data-thread-id`
+ * containing a hidden `.comment-count`. Counts are fetched only for cards that come into
+ * view, one request per article, and remembered for 5 minutes in sessionStorage.
+ */
+import { SITE } from '../lib/site';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { api, apiKey } = SITE.echothread;
+const label = t(Astro.props.lang).articles.commentsCount;
+---
+
+<script is:inline define:vars={{ api, apiKey, label }}>
+  (() => {
+    const cards = document.querySelectorAll('[data-thread-id]');
+    if (!cards.length || !('IntersectionObserver' in window)) return;
+    const TTL = 5 * 60 * 1000;
+    const read = (id) => {
+      try {
+        const v = JSON.parse(sessionStorage.getItem('et-count:' + id) || 'null');
+        return v && Date.now() - v.t < TTL ? v.n : undefined;
+      } catch { return undefined; }
+    };
+    const write = (id, n) => { try { sessionStorage.setItem('et-count:' + id, JSON.stringify({ n, t: Date.now() })); } catch {} };
+
+    const show = (card, n) => {
+      const badge = card.querySelector('.comment-count');
+      if (!badge || !(n > 0)) return;
+      badge.querySelector('.n').textContent = String(n);
+      badge.title = label.replace('{n}', n);
+      badge.setAttribute('aria-label', badge.title);
+      badge.hidden = false;
+      // Clicking the bubble opens the article at its discussion.
+      badge.style.cursor = 'pointer';
+      badge.addEventListener('click', (e) => {
+        const link = card.querySelector('a[href]');
+        if (!link) return;
+        e.preventDefault();
+        e.stopPropagation();
+        location.href = link.href.split('#')[0] + '#comments';
+      });
+    };
+
+    const load = async (card) => {
+      const id = card.dataset.threadId;
+      const cached = read(id);
+      if (cached !== undefined) return show(card, cached);
+      const url = new URL('/api/v1/embed/thread', api);
+      url.search = new URLSearchParams({
+        api_key: apiKey,
+        identifier: id,
+        page_url: card.dataset.threadUrl || '',
+        title: card.dataset.threadTitle || '',
+      }).toString();
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const n = Number(data.approved_count ?? data.comment_count ?? 0);
+        write(id, n);
+        show(card, n);
+      } catch {}
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        load(e.target);
+      }
+    }, { rootMargin: '200px' });
+    cards.forEach((c) => io.observe(c));
+  })();
+</script>

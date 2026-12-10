@@ -1,0 +1,27 @@
+---
+import ArticlePage, { type Neighbour } from '../../views/ArticlePage.astro';
+import { getCsArticles, getTranslations, type CsArticle } from '../../lib/articles';
+import { route } from '../../i18n';
+
+export async function getStaticPaths() {
+  const articles = await getCsArticles();
+  const tr = await getTranslations();
+  const link = (a?: CsArticle): Neighbour | undefined => a && { title: a.data.title, href: route('cs', 'articles', a.id) };
+  return articles.map((article, i) => {
+    const en = tr.get(article.id);
+    return {
+      params: { slug: article.id },
+      props: {
+        article,
+        alternate: en ? route('en', 'articles', en.id) : route('en', 'articles'),
+        newer: link(articles[i - 1]),
+        older: link(articles[i + 1]),
+      },
+    };
+  });
+}
+
+const { article, alternate, newer, older } = Astro.props;
+---
+
+<ArticlePage lang="cs" article={article} alternate={alternate} newer={newer} older={older} />

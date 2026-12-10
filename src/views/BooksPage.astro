@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Book3D from '../components/Book3D.astro';
+import VideoOverlay from '../components/VideoOverlay.astro';
+import { BOOKS } from '../data/books';
+import { getCsArticles, getTranslations } from '../lib/articles';
+import { SITE } from '../lib/site';
+import { t, route, otherLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const cs = new Map((await getCsArticles()).map((a) => [a.id, a]));
+const tr = await getTranslations();
+const related = (ids: string[]) =>
+  ids
+    .map((id) => {
+      const en = lang === 'en' ? tr.get(id) : undefined;
+      if (en) return { title: en.data.title, href: route('en', 'articles', en.id) };
+      const c = cs.get(id);
+      return c ? { title: c.data.title, href: route('cs', 'articles', c.id), foreign: lang !== 'cs' } : undefined;
+    })
+    .filter((x) => x !== undefined);
+---
+
+<Base lang={lang} title={s.books.title} description={s.books.description} alternate={route(otherLang(lang), 'books')}>
+  <div class="wrap section">
+    <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
+    <h1 class="page-title th">{s.books.title}</h1>
+
+    {BOOKS.map((b) => (
+      <article class="panel glass book" id={b.id} data-video-book={b.video ? '' : undefined}>
+        {b.video && <VideoOverlay webm={b.video.webm} mp4={b.video.mp4} lang={lang} />}
+        <div class="cover-col">
+          <div class="model" data-video-trigger={b.video ? '' : undefined}>
+            <Book3D book={b} height="22rem" label={s.books.cover(b.title)} />
+          </div>
+          {b.video && <button class="btn btn-ghost replay" type="button" data-play>{s.books.playVideo}</button>}
+        </div>
+        <div class="text">
+          <p class="kicker mono">{s.books.kicker} · {b.year}</p>
+          <h2>{b.title}</h2>
+          <p class="lead">{b.subtitle[lang]}</p>
+          {b.description[lang].map((p) => <p>{p}</p>)}
+          <dl class="facts mono">
+            {/* ISBN hidden for now: <div><dt>ISBN</dt><dd>{b.isbn}</dd></div> */}
+            <div><dt>{s.books.pages}</dt><dd>{b.pages}</dd></div>
+            {b.illustrator && <div><dt>{s.books.illustrations}</dt><dd>{b.illustrator}</dd></div>}
+          </dl>
+          <p class="links">
+            <a class="btn" href={b.buy} rel="noopener">{s.books.buy} ↗</a>
+          </p>
+          {b.soldOut && <p class="meta">{s.books.soldOut} <a href={`${route(lang, 'home') === '/' ? '' : route(lang, 'home')}/#kontakt`}>{s.books.soldOutLink}</a></p>}
+          {related(b.related).length > 0 && (
+            <div class="related">
+              <h3 class="mono">{s.books.related}</h3>
+              <ul>
+                {related(b.related).map((r) => (
+                  <li><a href={r.href}>{r.title}</a>{r.foreign && <span class="meta"> (CZ)</span>}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </article>
+    ))}
+
+    <aside class="panel glass author">
+      <h2 class="mono">{s.books.authorTitle}</h2>
+      <p><strong>{SITE.name}</strong> – {s.books.author}</p>
+      <a class="btn btn-ghost" href={`${route(lang, 'home') === '/' ? '' : route(lang, 'home')}/#kontakt`}>{s.books.contactAuthor}</a>
+    </aside>
+  </div>
+</Base>
+
+
+
+<style>
+  .page-title { margin-top: .5rem; }
+  .book {
+    display: grid; grid-template-columns: 22rem 1fr; gap: clamp(1.5rem, 5vw, 3.5rem);
+    align-items: start; margin-bottom: 2rem; scroll-margin-top: 5rem;
+  }
+  .cover-col { display: grid; gap: 1.5rem; justify-items: center; padding-top: 1rem; }
+  .model { position: relative; perspective: 1400px; display: grid; place-items: center; min-height: 22rem; width: 100%; }
+
+  .book { position: relative; }
+
+  .replay { font-size: .85rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 .25rem; font-size: .85rem; }
+  h2 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: .1em; }
+  .lead { font-size: 1.2rem; color: var(--muted); margin-bottom: 1.25rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1.25rem 0; font-size: .85rem; }
+  .facts div { display: flex; gap: .4rem; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; font-weight: 600; }
+  .links { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .related { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--divider); }
+  .related h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .5rem; }
+  .related ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; justify-items: start; }
+  .author h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  @media (max-width: 800px) {
+    .book { grid-template-columns: 1fr; }
+    .model { min-height: 0; }
+    .model :global(.book-3d) { --h: 17rem !important; }
+  }
+</style>

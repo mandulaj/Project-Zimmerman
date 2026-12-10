@@ -1,0 +1,103 @@
+---
+/**
+ * Photo grid with lightbox. Photos that come from the same article are grouped into one
+ * "album" tile (stacked look + photo count); opening it browses just that article's photos.
+ */
+import { Image, getImage } from 'astro:assets';
+import type { Photo } from '../lib/gallery';
+
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+const withFull = await Promise.all(
+  photos.map(async (p) => ({
+    ...p,
+    full: (await getImage({ src: p.image, width: Math.min(p.image.width, 2000), format: 'webp' })).src,
+  })),
+);
+type Item = (typeof withFull)[number];
+
+// Keep the original order; an article's photos collapse into the slot of its first photo.
+const entries: (Item | Item[])[] = [];
+const albums = new Map<string, Item[]>();
+for (const p of withFull) {
+  if (!p.article) { entries.push(p); continue; }
+  const album = albums.get(p.article.href);
+  if (album) album.push(p);
+  else { const a = [p]; albums.set(p.article.href, a); entries.push(a); }
+}
+const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.length === 1 ? e[0] : undefined) : e);
+---
+
+<div class="photo-grid" data-lightbox="a.photo-tile">
+  {entries.map((e) => {
+    const single = one(e);
+    if (single) {
+      const p = single;
+      return (
+        <a class="photo-tile" href={p.full} data-year={String(p.year)} data-caption={p.title} data-date={String(p.year)} data-article-href={p.article?.href} data-article-title={p.article?.title}>
+          <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" style={p.position ? `object-position: ${p.position}` : undefined} />
+          {p.article && (
+            <span class="badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
+            </span>
+          )}
+          <span class="caption"><span>{p.title}</span><span>{p.year}</span></span>
+        </a>
+      );
+    }
+    const album = e as Item[];
+    const first = album[0];
+    return (
+      <div class="album" data-lightbox="a" data-year={String(first.year)}>
+        {album.map((p, i) => (
+          <a
+            class:list={['photo-tile', { extra: i > 0 }]}
+            href={p.full}
+            data-caption={p.title}
+            data-date={String(p.year)}
+            data-article-href={p.article?.href}
+            data-article-title={p.article?.title}
+            tabindex={i > 0 ? -1 : undefined}
+            aria-hidden={i > 0 ? 'true' : undefined}
+          >
+            {i === 0 && (
+              <>
+                <Image src={first.image} alt={`${first.title} (${first.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" style={first.position ? `object-position: ${first.position}` : undefined} />
+                <span class="badge count" aria-label={`${album.length}`}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  {album.length}
+                </span>
+                <span class="caption"><span>{first.title}</span><span>{first.year}</span></span>
+              </>
+            )}
+          </a>
+        ))}
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .badge {
+    position: absolute; top: .55rem; right: .55rem; display: inline-flex; align-items: center; gap: .3rem;
+    min-width: 1.75rem; height: 1.75rem; padding: 0 .45rem; justify-content: center; border-radius: 999px;
+    color: #fff; background: rgba(10, 18, 32, .6); backdrop-filter: blur(6px);
+    font-family: var(--mono); font-size: .78rem; font-weight: 700;
+  }
+
+  /* Album: first photo on top of a small stack */
+  .album { position: relative; isolation: isolate; }
+  .album::before, .album::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: .9rem;
+    background: var(--card-bg); border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+    transition: transform .3s var(--ease);
+  }
+  .album::before { transform: translate(7px, -7px) rotate(2.5deg); }
+  .album::after { transform: translate(3px, -3px) rotate(1deg); }
+  .album:hover::before { transform: translate(10px, -10px) rotate(4deg); }
+  .album:hover::after { transform: translate(5px, -5px) rotate(2deg); }
+  .album .extra { display: none; }
+</style>

@@ -1,0 +1,83 @@
+---
+/**
+ * 3D book model, ported from the original site: flat when idle, turns 35° on hover
+ * to reveal the coloured spine with the author and title.
+ */
+import { getImage } from 'astro:assets';
+import type { Book } from '../data/books';
+
+interface Props {
+  book: Book;
+  /** Height of the book (CSS length); width follows the cover's proportions. */
+  height?: string;
+  label?: string;
+}
+
+const { book, height = '20rem', label } = Astro.props;
+const cover = await getImage({ src: book.cover, width: 720, format: 'webp' });
+const ratio = book.cover.height / book.cover.width;
+---
+
+<div
+  class="book-3d"
+  role="img"
+  aria-label={label ?? book.title}
+  style={`--h: ${height}; --ratio: ${ratio}; --cover: url(${cover.src}); --spine: ${book.spine}; --spine-ink: ${book.spineInk}`}
+>
+  <div class="back"></div>
+  <div class="pages"></div>
+  <div class="spine" aria-hidden="true"><span class="author">Kateřina Mandulová</span><span class="title">{book.title}</span></div>
+  <div class="front"></div>
+</div>
+
+<style>
+  .book-3d {
+    --w: calc(var(--h) / var(--ratio));
+    --d: calc(var(--h) * .1); /* 40px on a 400px tall book, as on the original */
+    position: relative; width: var(--w); height: var(--h);
+    transform-style: preserve-3d;
+    transition: transform .5s;
+  }
+  /* Hovering the model or its wrapping link/box turns the book */
+  :global(:hover) > .book-3d, :global(:focus-visible) > .book-3d, .book-3d:hover {
+    transform: rotateY(35deg);
+  }
+  .front, .back, .pages, .spine { position: absolute; }
+
+  .front {
+    inset: 0; border-radius: 0 3px 3px 0;
+    background: var(--cover) center / cover no-repeat, #fff;
+    transform: translateZ(calc(var(--d) / 2));
+    box-shadow: inset 4px 0 10px rgba(0, 0, 0, .1);
+  }
+  /* hinge groove */
+  .front::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 10px; width: 3px;
+    background: rgba(0, 0, 0, .06); box-shadow: 1px 0 3px rgba(255, 255, 255, .1);
+  }
+  .back {
+    inset: 0; background: var(--spine); border-radius: 3px 0 0 3px;
+    transform: translateZ(calc(var(--d) / -2)) rotateY(180deg);
+    box-shadow: 10px 10px 30px rgba(0, 0, 0, .3);
+  }
+  .pages {
+    top: 1.25%; bottom: 1.25%; left: var(--w); width: var(--d);
+    background: #fff;
+    background-image: repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, .04) 2px 3px);
+    transform-origin: left center;
+    transform: translateZ(calc(var(--d) / 2)) rotateY(90deg);
+  }
+  .spine {
+    top: 0; bottom: 0; left: 0; width: var(--d);
+    background: var(--spine); color: var(--spine-ink);
+    transform-origin: left center;
+    transform: translateZ(calc(var(--d) / -2)) rotateY(-90deg);
+    writing-mode: vertical-rl;
+    display: flex; align-items: center; justify-content: flex-end; gap: .9em;
+    padding: 0; padding-inline-end: calc(var(--h) * .04); overflow: hidden; white-space: nowrap;
+    line-height: 1;
+  }
+  .author { text-transform: uppercase; font-size: calc(var(--d) * .3); letter-spacing: .03em; }
+  .title { font-family: 'Big Caslon', 'Book Antiqua', 'Palatino Linotype', Georgia, serif; font-size: calc(var(--d) * .38); }
+  @media (prefers-reduced-motion: reduce) { .book-3d { transition: none; } }
+</style>

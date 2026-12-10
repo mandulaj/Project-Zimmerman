@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import Timeline from '../components/Timeline.astro';
+import { getAllPhotos, getYears } from '../lib/gallery';
+import { t, route, otherLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Preselected year (the /galerie/<year> pages). */
+  year?: number;
+}
+
+const { lang, year } = Astro.props;
+const s = t(lang);
+const all = await getAllPhotos(lang);
+const years = getYears(all); // newest first
+const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLang(lang), 'gallery');
+---
+
+<Base lang={lang} title={year ? `${s.gallery.title} ${year}` : s.gallery.title} description={s.gallery.description} alternate={alternate}>
+  <div class="wrap section">
+    <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
+    <article class="panel glass" id="gallery" data-base={route(lang, 'gallery')} data-year={year ? String(year) : ''}>
+      <header>
+        <h1 class="th">{s.gallery.title}</h1>
+      </header>
+
+      <Timeline years={years} current={year} label={s.gallery.byYear} allLabel={s.gallery.all} />
+
+      <PhotoGrid photos={all} />
+      <p class="empty meta" hidden>{s.articles.empty}</p>
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { initYearTimeline, inYearRange, yearSelFromUrl, yearSelToUrl } from '../scripts/yearRange';
+
+  const page = document.getElementById('gallery')!;
+  const grid = page.querySelector<HTMLElement>('.photo-grid')!;
+  const entries = [...grid.children] as HTMLElement[];
+  const empty = page.querySelector<HTMLElement>('.empty')!;
+
+  // /galerie/<year> preselects that year; otherwise ?year= / ?from=&to= from the URL.
+  const preset = page.dataset.year;
+  const state = preset && !location.search ? { from: preset, to: preset } : yearSelFromUrl();
+
+  const render = () => {
+    let shown = 0;
+    for (const el of entries) {
+      const ok = inYearRange(state, el.dataset.year ?? '');
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    empty.hidden = shown > 0;
+    timeline.refresh(state);
+    // keep the address shareable: /galerie?year=… or ?from=…&to=…
+    const url = new URL(page.dataset.base!, location.origin);
+    yearSelToUrl(url, state);
+    if (url.pathname + url.search !== location.pathname.replace(/\/$/, '') + location.search) {
+      history.replaceState(null, '', url);
+    }
+  };
+  const timeline = initYearTimeline(state, (sel) => { state.from = sel.from; state.to = sel.to; render(); });
+  render();
+</script>
+
+<style>
+  header { margin-bottom: 1rem; }
+  .empty { text-align: center; margin-top: 1rem; }
+  :global(.photo-grid > [hidden]) { display: none; }
+</style>

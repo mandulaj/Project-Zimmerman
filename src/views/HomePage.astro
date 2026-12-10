@@ -1,0 +1,220 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BookShelf from '../components/BookShelf.astro';
+import VideoOverlay from '../components/VideoOverlay.astro';
+import StopGirl from '../components/StopGirl.astro';
+import EventList from '../components/EventList.astro';
+import { upcomingEvents } from '../data/events';
+import { BOOKS } from '../data/books';
+import ArticleCard from '../components/ArticleCard.astro';
+import PhotoCarousel from '../components/PhotoCarousel.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getListedArticles, getCsArticles, getTranslations } from '../lib/articles';
+import { getPhotos } from '../lib/gallery';
+import { SITE } from '../lib/site';
+import { t, route, otherLang, type Lang } from '../i18n';
+import panorama from '../assets/panorama.jpg';
+import portrait from '../assets/portrait.jpg';
+import katka from '../assets/katka.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const articles = (await getListedArticles(lang)).slice(0, 4);
+const photos = getPhotos(lang);
+const video = BOOKS.find((b) => b.video)?.video;
+const events = upcomingEvents().slice(0, 3);
+
+/** Articles about the trips in the CV (Czech article ids), keyed by the CV year label. */
+const CV_ARTICLES: Record<string, string[]> = {
+  '2006': ['cadar-zimni-cesta-po-zamrzle-himalajske-rece'],
+  '2009': ['stopem-do-vladivostoku', 'cerna-duse-sachalinu', 'mantry-v-cervenem'],
+  '2014': ['srdcova-sedma-pik-korzenevska-7105-m'],
+  '2016': ['pik-komunismu-expedice-snezny-leopard-2016'],
+  '2018': ['ski-climb-run-pik-lenin'],
+  '2019': ['clanek-forbes', 'rozhovor-pro-rab'],
+};
+const csById = new Map((await getCsArticles()).map((a) => [a.id, a]));
+const translations = await getTranslations();
+const cvLinks = (year: string) =>
+  (CV_ARTICLES[year] ?? []).flatMap((id) => {
+    const en = lang === 'en' ? translations.get(id) : undefined;
+    if (en) return [{ title: en.data.title, href: route('en', 'articles', en.id) }];
+    const c = csById.get(id);
+    return c ? [{ title: c.data.title, href: route('cs', 'articles', c.id) }] : [];
+  });
+---
+
+<Base lang={lang} alternate={route(otherLang(lang), 'home')} heroBrand>
+  <section class="hero">
+    <Image src={panorama} alt="" class="hero-bg" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
+    <div class="hero-inner wrap">
+      <Image src={portrait} alt={`${s.portrait} – ${SITE.name}`} class="portrait" width={360} loading="eager" />
+      <div>
+        <h1>{SITE.name}</h1>
+        {/* Tagline hidden for now – uncomment to show it again:
+        <p class="tagline mono">{s.tagline}</p>
+        */}
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section id="knihy" class="section panel glass books-section" data-video-book>
+      <h2 class="sr-only">{s.nav.books}</h2>
+      <BookShelf lang={lang} />
+      {video && <VideoOverlay webm={video.webm} mp4={video.mp4} lang={lang} />}
+    </section>
+
+    <section id="o-mne" class="section panel glass">
+      <h2 class="th">{s.about.title}</h2>
+      <div class="about">
+        <div>
+          <p class="lead">{s.about.text}</p>
+          <Image src={katka} alt={SITE.name} class="about-photo" widths={[480, 960]} sizes="(max-width: 800px) 100vw, 24rem" />
+        </div>
+        <div>
+          <h3 class="mono">{s.about.cvTitle}</h3>
+          <ol class="cv">
+            {s.about.cv.map(([year, text]) => (
+              <li>
+                <span class="year mono">{year}</span>
+                <span>
+                  {text}
+                  {cvLinks(year).length > 0 && (
+                    <span class="cv-links">
+                      {cvLinks(year).map((l) => <a href={l.href}>{l.title}</a>)}
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    {events.length > 0 && (
+      <section id="akce" class="section panel glass">
+        <h2 class="section-link th"><a href={route(lang, 'events')}>{s.events.title} <span aria-hidden="true">→</span></a></h2>
+        <EventList events={events} lang={lang} />
+      </section>
+    )}
+
+    <section id="galerie" class="section panel glass">
+      <h2 class="section-link th"><a href={route(lang, 'gallery')}>{s.gallery.title} <span aria-hidden="true">→</span></a></h2>
+      <PhotoCarousel photos={photos} lang={lang} />
+    </section>
+
+    <section id="clanky" class="section panel glass">
+      <h2 class="section-link th"><a href={route(lang, 'articles')}>{s.articles.title} <span aria-hidden="true">→</span></a></h2>
+      <ul class="article-list">
+        {articles.map((item) => <ArticleCard item={item} lang={lang} />)}
+      </ul>
+    </section>
+
+    <section id="kontakt" class="section panel glass">
+      <h2 class="th">{s.contact.title}</h2>
+      <div class="contact-grid">
+        <ContactForm lang={lang} />
+        <aside class="elsewhere">
+          <p>{s.contact.elsewhere}</p>
+          <div class="socials">
+            <a class="btn btn-ghost" href={SITE.facebook} rel="noopener">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z"/></svg>
+              Facebook
+            </a>
+            <a class="btn btn-ghost" href={SITE.linkedin} rel="noopener">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <StopGirl />
+
+  <script is:inline>
+    // Briefly highlight a section once it has scrolled into view.
+    (() => {
+      const flash = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const go = () => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
+        const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setTimeout(go, 150); } }, { threshold: 0.6 });
+        io.observe(el);
+        el.addEventListener('animationend', () => el.classList.remove('flash'), { once: true });
+      };
+      window.addEventListener('section:flash', (e) => flash(e.detail));
+      if (location.hash === '#kontakt') addEventListener('load', () => flash('kontakt'));
+    })();
+  </script>
+
+  <script is:inline define:vars={{ events: route(lang, 'events'), articles: route(lang, 'articles') }}>
+    // Links to the old site's sections (mandulova.cz/#Kniha …) still lead somewhere sensible.
+    (() => {
+      const map = { '#Kniha': '#knihy', '#O-mne': '#o-mne', '#Galerie': '#galerie', '#Clanky': '#clanky', '#Kontakt': '#kontakt' };
+      const pages = { '#Chystane-akce': events, '#Blog': articles };
+      const h = location.hash;
+      if (pages[h]) return location.replace(pages[h]);
+      if (map[h]) {
+        history.replaceState(null, '', map[h]);
+        document.querySelector(map[h])?.scrollIntoView();
+      }
+    })();
+  </script>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; color: #fff; }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 60%; filter: var(--hero-filter); }
+  .hero::after { content: ''; position: absolute; inset: 0; background: var(--hero-shade); }
+  .hero-inner {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: clamp(1rem, 4vw, 2.5rem);
+    min-height: clamp(18rem, 42vw, 28rem); padding-block: 2.5rem;
+  }
+  .portrait {
+    width: clamp(8rem, 18vw, 11.5rem); aspect-ratio: 1; object-fit: cover; border-radius: 50%;
+    border: 5px solid rgba(255, 255, 255, .85); box-shadow: 0 12px 40px rgba(0, 0, 0, .4); flex-shrink: 0;
+  }
+  .hero h1 {
+    margin: 0 0 .25rem;
+    text-shadow: 0 1px 2px rgba(10, 25, 50, .55), 0 2px 8px rgba(10, 25, 50, .45), 0 0 32px rgba(10, 25, 50, .5);
+  }
+  .tagline { margin: 0; font-size: clamp(.95rem, 2vw, 1.15rem); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); }
+  @media (max-width: 560px) {
+    .hero-inner { flex-direction: column; text-align: center; justify-content: center; }
+  }
+
+  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 4vw, 2.5rem); }
+  @media (max-width: 800px) { .about { grid-template-columns: 1fr; } }
+  .lead { font-size: 1.1rem; }
+  .about-photo { border-radius: 1rem; box-shadow: var(--shadow); }
+  .about h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .cv { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--divider); }
+  .cv li { position: relative; display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .35rem 0 .35rem 1.1rem; }
+  .cv li::before {
+    content: ''; position: absolute; left: -6px; top: .85rem; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 3px var(--panel-bg);
+  }
+  .year { font-weight: 700; color: var(--accent); }
+  .cv-links { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-top: .35rem; font-size: .85rem; }
+
+  .section-link a { color: inherit; text-decoration: none; }
+  .section-link a span { display: inline-block; color: var(--accent); transition: transform .2s var(--ease); }
+  .section-link a:hover span { transform: translateX(.3rem); }
+  @media (max-width: 480px) { .cv li { grid-template-columns: 1fr; gap: 0; } }
+
+  .article-list { display: grid; gap: .9rem; margin: 0; padding: 0; }
+  .books-section { position: relative; }
+
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  @media (max-width: 800px) { .contact-grid { grid-template-columns: 1fr; } }
+  .elsewhere p { color: var(--muted); }
+  .socials { display: flex; flex-wrap: wrap; gap: .6rem; }
+</style>

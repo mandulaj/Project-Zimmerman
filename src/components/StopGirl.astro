@@ -1,0 +1,87 @@
+---
+/**
+ * The little hitchhiker from the Vladivostop cover, floating in the bottom-right side margin
+ * on wide screens. She stands still and now and then sticks her thumb out (the animation
+ * plays once each time); hovering or clicking her makes her do it right away, and clicking
+ * scrolls to the contact section. The animation is only
+ * fetched on screens wide enough to show her.
+ * public/img/stop-girl.webp is a play-once animated WebP (6.2 s), stop-girl-still.webp its first frame.
+ */
+---
+
+<button class="stop-girl" type="button" aria-hidden="true" tabindex="-1" data-anim="/img/stop-girl.webp">
+  <img src="/img/stop-girl-still.webp" alt="" width="305" height="480" loading="lazy" decoding="async" />
+</button>
+
+<script>
+  const girl = document.querySelector<HTMLButtonElement>('.stop-girl');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = window.matchMedia('(min-width: 1360px)'); // keep in sync with the CSS below
+
+  // Clicking her takes you to the contact section.
+  girl?.addEventListener('click', () => {
+    const contact = document.getElementById('kontakt');
+    if (!contact) return;
+    contact.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', '#kontakt');
+    window.dispatchEvent(new CustomEvent('section:flash', { detail: 'kontakt' }));
+  });
+
+  if (girl && !reduce) {
+    const img = girl.querySelector('img')!;
+    const LOOP_MS = 6200;
+    let blob: Blob | undefined;
+    let url: string | undefined;
+    let busy = false;
+    let timer: number | undefined;
+
+    // Each wave gets a fresh object URL so the play-once animation restarts from frame 0
+    // without downloading the file again.
+    const wave = async () => {
+      if (busy || document.hidden || !wide.matches) return schedule();
+      busy = true;
+      try {
+        blob ??= await fetch(girl.dataset.anim!).then((r) => r.blob());
+        const next = URL.createObjectURL(blob!);
+        img.src = next;
+        if (url) URL.revokeObjectURL(url);
+        url = next;
+        setTimeout(() => { busy = false; }, LOOP_MS);
+      } catch {
+        busy = false;
+      }
+      schedule();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(wave, 12000 + Math.random() * 13000);
+    };
+
+    // Hovering (or clicking) makes her wave right away, unless she is mid-wave.
+    girl.addEventListener('mouseenter', () => { clearTimeout(timer); wave(); });
+    girl.addEventListener('click', () => { clearTimeout(timer); wave(); });
+    const start = () => { clearTimeout(timer); if (wide.matches) timer = window.setTimeout(wave, 3500); };
+    wide.addEventListener('change', start);
+    start();
+  }
+</script>
+
+<style>
+  .stop-girl {
+    display: none; position: fixed; z-index: 40; bottom: .6rem;
+    right: .35rem; /* at the very edge of the screen */
+    width: 7.5rem; padding: 0; border: 0; background: none; cursor: pointer;
+    animation: float 5s ease-in-out infinite;
+  }
+  @media (min-width: 1360px) { .stop-girl { display: block; } }
+  .stop-girl img { width: 100%; height: auto; box-shadow: none; border-radius: 0; filter: drop-shadow(0 10px 14px rgba(15, 27, 45, .22)); }
+  /* soft shadow on the "ground" */
+  .stop-girl::after {
+    content: ''; position: absolute; left: 15%; right: 15%; bottom: -.35rem; height: .9rem; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(15, 27, 45, .28), transparent);
+    animation: shadow 5s ease-in-out infinite;
+  }
+  @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+  @keyframes shadow { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .85; opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { .stop-girl, .stop-girl::after { animation: none; } }
+</style>

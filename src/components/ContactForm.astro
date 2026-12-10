@@ -1,0 +1,95 @@
+---
+/**
+ * Contact form, delivered by Web3Forms (https://web3forms.com) to the inbox tied to the
+ * access key in src/lib/site.ts. Spam protection: Web3Forms' `botcheck` honeypot, its
+ * server-side filtering, and a client-side time trap (instant submits are bots).
+ */
+import { SITE } from '../lib/site';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const c = t(Astro.props.lang).contact;
+const { endpoint, accessKey } = SITE.web3forms;
+---
+
+<form class="contact" action={endpoint} method="POST" data-contact data-sending={c.sending} data-ok={c.ok} data-error={c.error}>
+  <input type="hidden" name="access_key" value={accessKey} />
+  <input type="hidden" name="subject" value={c.subject} />
+  <input type="hidden" name="from_name" value="mandulova.cz" />
+  <div class="row">
+    <label>
+      <span>{c.name}</span>
+      <input type="text" name="name" autocomplete="name" required />
+    </label>
+    <label>
+      <span>{c.email}</span>
+      <input type="email" name="email" autocomplete="email" required />
+    </label>
+  </div>
+  <label>
+    <span>{c.message}</span>
+    <textarea name="message" rows="6" required></textarea>
+  </label>
+  <!-- honeypot: humans never see or tick this; Web3Forms rejects submissions where it is checked -->
+  <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="actions">
+    <button class="btn" type="submit">{c.send}</button>
+    <p class="status" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<script>
+  const loadedAt = Date.now();
+  document.querySelectorAll<HTMLFormElement>('form[data-contact]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const done = (ok: boolean) => {
+      status.textContent = (ok ? form.dataset.ok : form.dataset.error) ?? '';
+      status.dataset.state = ok ? 'ok' : 'error';
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Time trap: a form filled and sent within 3 s of loading is a bot – pretend it worked.
+      if (Date.now() - loadedAt < 3000) { form.reset(); return done(true); }
+      button.disabled = true;
+      status.textContent = form.dataset.sending ?? '';
+      status.dataset.state = '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success !== true) throw new Error(data.message || 'send failed');
+        form.reset();
+        done(true);
+      } catch {
+        done(false);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact { display: grid; gap: 1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  label { display: grid; gap: .35rem; }
+  label span { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  input, textarea {
+    width: 100%; padding: .75rem .9rem; border-radius: .75rem;
+    border: 1px solid var(--divider); background: var(--card-bg);
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea { resize: vertical; }
+  .actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .status { margin: 0; font-family: var(--mono); font-size: .9rem; }
+  .status[data-state='ok'] { color: #1f8a4c; }
+  .status[data-state='error'] { color: #c0392b; }
+</style>

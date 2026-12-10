@@ -1,0 +1,57 @@
+---
+/**
+ * Mini cookie banner. Google Analytics (see Base.astro → window.loadAnalytics) runs only after
+ * "Accept"; "Decline" keeps it off. The choice is stored in localStorage('consent'); the footer's
+ * "Cookies" button ([data-cookie-settings]) reopens the banner.
+ */
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const c = t(Astro.props.lang).cookies;
+---
+
+<div class="cookie-banner glass" role="dialog" aria-live="polite" aria-label={c.settings} hidden>
+  <p>{c.text}</p>
+  <div class="buttons">
+    <button type="button" class="btn" data-consent="granted">{c.accept}</button>
+    <button type="button" class="btn btn-ghost" data-consent="denied">{c.decline}</button>
+  </div>
+</div>
+
+<script>
+  const banner = document.querySelector<HTMLElement>('.cookie-banner');
+  if (banner) {
+    const read = () => { try { return localStorage.getItem('consent'); } catch { return null; } };
+    const write = (v: string) => { try { localStorage.setItem('consent', v); } catch {} };
+    if (!read()) banner.hidden = false;
+
+    banner.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const value = b.dataset.consent!;
+        const before = read();
+        write(value);
+        banner.hidden = true;
+        if (value === 'granted') (window as unknown as { loadAnalytics?: () => void }).loadAnalytics?.();
+        // Switching an earlier "yes" to "no": reload so the already-loaded tracker is gone.
+        else if (before === 'granted') location.reload();
+      }),
+    );
+    document.querySelectorAll('[data-cookie-settings]').forEach((el) =>
+      el.addEventListener('click', () => { banner.hidden = false; }),
+    );
+  }
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed; left: 1rem; bottom: 1rem; z-index: 60;
+    max-width: min(22rem, calc(100vw - 2rem)); padding: .9rem 1rem; border-radius: 1rem;
+    font-size: .88rem; line-height: 1.45;
+  }
+  .cookie-banner[hidden] { display: none; }
+  .cookie-banner p { margin: 0 0 .7rem; }
+  .buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .buttons .btn { padding: .4rem 1rem; font-size: .85rem; }
+</style>
