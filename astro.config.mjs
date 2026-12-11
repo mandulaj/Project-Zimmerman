@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import rehypeFigureCaptions from './src/lib/rehype-figure-captions.mjs';
+import rehypeInterviewQuestions from './src/lib/rehype-interview-questions.mjs';
 
 export default defineConfig({
   site: 'https://mandulova.cz',
@@ -21,8 +22,9 @@ export default defineConfig({
   },
   markdown: {
     // remark/rehype pipeline so we can add our own plugin:
-    // article photos with alt text get it as a caption underneath.
-    processor: unified({ rehypePlugins: [rehypeFigureCaptions] }),
+    // article photos with alt text get it as a caption underneath, and
+    // interview questions (a paragraph that is all italic) get a class to indent them.
+    processor: unified({ rehypePlugins: [rehypeFigureCaptions, rehypeInterviewQuestions] }),
   },
   i18n: {
     locales: ['cs', 'en'],

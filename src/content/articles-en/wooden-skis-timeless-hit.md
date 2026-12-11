@@ -1,6 +1,6 @@
 ---
 title: Wooden skis are a timeless hit
-tags: [rozhovor]
+tags: [clanek]
 cover: ../../assets/articles/drevene-lyze-jsou-nestarnouci-hit/drevene-lyze-jsou-nestarnouci-hit-1.jpg
 date: 2017-10-11
 order: 13
@@ -8,7 +8,7 @@ source:
   name: iDNES.cz
   url: https://cestovani.idnes.cz/historicke-lyze-katerina-mandulova-d68-/lyze.aspx?c=A171011_115120_lyze_aha
 translationOf: drevene-lyze-jsou-nestarnouci-hit
-sourceHash: 5c3f6481fc6b35d205499978d44806fa459fbafece89536701a7402c8b904e11
+sourceHash: 17e412ed7b59a71a3a262477369fb58995bb27cf768d449611b0ade0bf714066
 translatedBy: claude-opus-5-5
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Dřevěné lyže jsou nestárnoucí hit"
-tags: [rozhovor]
+tags: [clanek]
 cover: ../../assets/articles/drevene-lyze-jsou-nestarnouci-hit/drevene-lyze-jsou-nestarnouci-hit-1.jpg
 date: 2017-10-11
 source:

@@ -8,7 +8,7 @@ source:
   name: Hobulet (Praha 7)
   url: https://www.praha7.cz/do-sveta-snadno-a-pomalu/
 translationOf: do-sveta-snadno-a-pomalu
-sourceHash: 9a9e51a88448c5a8273018c9616885eadb21d1041bd3d391b1e78d5f08f3ea34
+sourceHash: 979cfe9a8da00e87bf68ed8e49e30978f48c5f45a741fd4e9daf894d86ae8abe
 translatedBy: claude-opus-5-5
 ---
 

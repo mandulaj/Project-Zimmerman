@@ -182,6 +182,9 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .prose hr { border: 0; border-top: 1px solid var(--divider); margin: 2em 0; }
 .prose a { word-break: break-word; }
+/* Interviews: questions (italic paragraphs, see src/lib/rehype-interview-questions.mjs)
+   sit indented above their answers. */
+.prose.is-interview .qa-question { margin: 1.6em 0 .35em 1.5rem; }
 
 /* ---------- Grids shared by home + gallery ---------- */
 .photo-grid {

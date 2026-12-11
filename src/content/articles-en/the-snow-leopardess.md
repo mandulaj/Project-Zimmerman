@@ -8,7 +8,7 @@ source:
   name: Horolidi.cz
   url: https://www.horolidi.cz/katka-mandulova/
 translationOf: rozhovor-pro-rab
-sourceHash: 5a0e72d4ad1adeb2b74ecad5221f2d98fd1341acabe99f0845069c0718a150a9
+sourceHash: b87a4618a3a2a45c3a89393d0035c24c6858601f94859bd6c07c7dc8194a56d3
 translatedBy: claude-opus-5-5
 ---
 

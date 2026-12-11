@@ -59,7 +59,7 @@ const showCover = Boolean(cover && coverFile && !(article.body ?? '').includes(c
           </p>
         )}
       </header>
-      <div class="prose" data-lightbox="img">
+      <div class:list={['prose', tags.includes('rozhovor') && 'is-interview']} data-lightbox="img">
         {showCover && cover && <Image src={cover} alt={title} class="cover" width={Math.min(cover.width, 1440)} />}
         <Content />
       </div>
