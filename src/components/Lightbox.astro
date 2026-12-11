@@ -271,8 +271,36 @@ const s = t(Astro.props.lang).lightbox;
       if (Math.abs(dx) > w() * 0.22 || fast) commit();
       else cancel();
     };
-    stage.addEventListener('pointerup', release);
-    stage.addEventListener('pointercancel', () => { if (tracking && decided) cancel(); tracking = false; });
+    stage.addEventListener('pointerup', (e) => { stage.classList.remove('grabbing'); release(e); });
+    stage.addEventListener('pointerdown', () => { if (tracking) stage.classList.add('grabbing'); });
+    stage.addEventListener('pointercancel', () => { stage.classList.remove('grabbing'); if (tracking && decided) cancel(); tracking = false; });
+
+    // --- mouse wheel / trackpad: one gesture = one photo ---
+    // Vertical wheel or horizontal two-finger swipe; further events of the same gesture
+    // (wheel and trackpad momentum) are ignored until it has been quiet for a moment.
+    let wheelLock = false;
+    let wheelQuiet: number | undefined;
+    let wheelSum = 0;
+    let lastWheelStep = 0;
+    const unlockWheel = () => {
+      // unlock only after a pause in the gesture AND a minimum time since the last move
+      const wait = 550 - (performance.now() - lastWheelStep);
+      if (wait > 0) { wheelQuiet = window.setTimeout(unlockWheel, wait); return; }
+      wheelLock = false; wheelSum = 0;
+    };
+    dialog.addEventListener('wheel', (e) => {
+      if (!dialog.open || items.length < 2) return;
+      e.preventDefault();
+      clearTimeout(wheelQuiet);
+      wheelQuiet = window.setTimeout(unlockWheel, 220);
+      if (wheelLock || busy) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      wheelSum += e.deltaMode === 1 ? d * 16 : d; // lines → pixels
+      if (Math.abs(wheelSum) < 40) return;
+      wheelLock = true;
+      lastWheelStep = performance.now();
+      step(wheelSum > 0 ? 'next' : 'prev');
+    }, { passive: false });
 
     // A tap on the empty area around the photo closes the viewer (but not the end of a swipe).
     stage.addEventListener('click', (e) => {
@@ -360,7 +388,10 @@ const s = t(Astro.props.lang).lightbox;
     position: absolute; inset: 0; display: grid; place-items: center;
     touch-action: pan-y; /* horizontal swipes are ours; vertical scrolling/pinch stay with the browser */
     user-select: none; -webkit-user-select: none;
+    cursor: grab;
   }
+  .lb-stage.grabbing { cursor: grabbing; }
+  .single .lb-stage { cursor: default; }
   .lb-stage :global(.lb-card) {
     grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; gap: .75rem;
     will-change: transform, opacity; transform-origin: 50% 90%;

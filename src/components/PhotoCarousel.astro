@@ -1,5 +1,9 @@
 ---
-/** Horizontally scrolling photo strip that advances on its own every few seconds. */
+/**
+ * Horizontally scrolling photo strip that advances on its own every few seconds.
+ * With `pick`, all photos are in the page but the browser keeps only `pick` random ones
+ * (a new selection on every visit); the others are removed before their images load.
+ */
 import { Image, getImage } from 'astro:assets';
 import type { Photo } from '../lib/gallery';
 import { t, type Lang } from '../i18n';
@@ -9,9 +13,11 @@ interface Props {
   lang: Lang;
   /** Milliseconds between automatic steps. */
   interval?: number;
+  /** Show only this many randomly chosen photos (chosen in the browser on each visit). */
+  pick?: number;
 }
 
-const { photos, lang, interval = 5000 } = Astro.props;
+const { photos, lang, interval = 5000, pick } = Astro.props;
 const s = t(lang).lightbox;
 const items = await Promise.all(
   photos.map(async (p) => ({
@@ -21,12 +27,12 @@ const items = await Promise.all(
 );
 ---
 
-<div class="carousel" data-carousel data-interval={interval}>
+<div class="carousel" data-carousel data-interval={interval} data-pick={pick}>
   <div class="track" data-lightbox="a.slide" tabindex="0" aria-label={t(lang).gallery.title}>
     {items.map((p, i) => (
-      <a class="slide photo-tile" href={p.full} data-caption={p.title} data-date={String(p.year)}>
-        <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[480, 960]} sizes="(max-width: 700px) 85vw, 34rem" loading={i < 3 ? 'eager' : 'lazy'} />
-        <span class="caption"><span>{p.title}</span><span>{p.year}</span></span>
+      <a class="slide photo-tile" href={p.full} data-caption={p.caption ?? p.title} data-date={String(p.year)} data-article-href={p.article?.href} data-article-title={p.article?.title}>
+        <Image src={p.image} alt={`${p.caption ?? p.title} (${p.year})`} widths={[480, 960]} sizes="(max-width: 700px) 85vw, 34rem" loading={!pick && i < 3 ? 'eager' : 'lazy'} style={p.position ? `object-position: ${p.position}` : undefined} />
+        <span class="caption"><span>{p.caption ?? p.title}</span><span>{p.year}</span></span>
       </a>
     ))}
   </div>
@@ -37,6 +43,15 @@ const items = await Promise.all(
 <script>
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
     const track = root.querySelector<HTMLElement>('.track')!;
+    // Random selection: shuffle (Fisher–Yates), keep `pick`, drop the rest from the page.
+    const pick = Number(root.dataset.pick);
+    if (pick) {
+      const all = [...track.querySelectorAll<HTMLElement>('.slide')];
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+      all.slice(pick).forEach((s) => s.remove());
+      all.slice(0, pick).forEach((s) => track.append(s));
+      root.classList.add('ready');
+    }
     const slides = [...track.querySelectorAll<HTMLElement>('.slide')];
     const interval = Number(root.dataset.interval) || 5000;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,10 +71,52 @@ const items = await Promise.all(
     root.querySelector('.prev')!.addEventListener('click', () => go(current() - 1));
     root.querySelector('.next')!.addEventListener('click', () => go(current() + 1));
 
+    // Mouse: drag the strip (touch scrolls natively). On release it snaps to a photo;
+    // a quick flick moves on by one. A drag never opens the photo it started on.
+    let down = false, dragging = false, startX = 0, startLeft = 0, startIdx = 0, lastX = 0, lastT = 0, vx = 0;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; dragging = false;
+      startX = lastX = e.clientX; startLeft = track.scrollLeft; startIdx = current(); lastT = performance.now(); vx = 0;
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 6) return;
+        dragging = true;
+        track.setPointerCapture(e.pointerId);
+        track.classList.add('dragging'); // no snapping / smooth scrolling while dragging
+      }
+      const now = performance.now();
+      vx = (e.clientX - lastX) / Math.max(1, now - lastT);
+      lastX = e.clientX; lastT = now;
+      track.scrollLeft = startLeft - dx;
+    });
+    const endDrag = () => {
+      if (!down) return;
+      down = false;
+      if (!dragging) return;
+      track.classList.remove('dragging');
+      // nearest photo; a quick flick that hasn't got past the starting photo moves on by one
+      let target = current();
+      const flick = Math.abs(vx) > 0.4 ? (vx < 0 ? 1 : -1) : 0;
+      if (flick && target === startIdx) target += flick;
+      target = Math.max(0, Math.min(slides.length - 1, target));
+      track.scrollTo({ left: slides[target].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    // swallow the click that ends a drag, before the photo viewer sees it
+    track.addEventListener('click', (e) => {
+      if (dragging) { e.preventDefault(); e.stopImmediatePropagation(); dragging = false; }
+    }, true);
+
     if (reduce) return;
     let paused = false;
     let visible = false;
     root.addEventListener('mouseenter', () => (paused = true));
+    root.addEventListener('pointerdown', () => (paused = true));
     root.addEventListener('mouseleave', () => (paused = false));
     root.addEventListener('focusin', () => (paused = true));
     root.addEventListener('focusout', () => (paused = false));
@@ -72,11 +129,15 @@ const items = await Promise.all(
 
 <style>
   .carousel { position: relative; }
+  /* random selection: hide the full pool until the browser has picked (no flash) */
+  .carousel[data-pick]:not(.ready) .track { visibility: hidden; }
   .track {
     display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
     scrollbar-width: none; padding: .25rem 0 .75rem; outline: none;
   }
   .track::-webkit-scrollbar { display: none; }
+  @media (pointer: fine) { .track { cursor: grab; } }
+  .track.dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
   .slide { flex: 0 0 clamp(15rem, 44%, 34rem); scroll-snap-align: start; }
   .slide :global(img) { aspect-ratio: 3 / 2; }
   .nav {
