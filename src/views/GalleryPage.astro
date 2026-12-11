@@ -15,6 +15,12 @@ const { lang, year } = Astro.props;
 const s = t(lang);
 const all = await getAllPhotos(lang);
 const years = getYears(all); // newest first
+const nArticle = all.filter((p) => p.article).length;
+const sources = [
+  { id: '', label: s.gallery.all, n: all.length },
+  { id: 'galerie', label: s.gallery.curated, n: all.length - nArticle },
+  { id: 'clanky', label: s.gallery.fromArticles, n: nArticle },
+];
 const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLang(lang), 'gallery');
 ---
 
@@ -28,14 +34,22 @@ const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLa
 
       <Timeline years={years} current={year} label={s.gallery.byYear} allLabel={s.gallery.all} />
 
-      <PhotoGrid photos={all} />
+      <div class="source-filter" role="group" aria-label={s.gallery.bySource}>
+        {sources.map((x) => (
+          <button type="button" data-source-filter={x.id} aria-pressed={x.id === '' ? 'true' : 'false'} class={x.id === 'clanky' ? 'art' : undefined}>
+            {x.id === 'clanky' && <i aria-hidden="true"></i>}{x.label} <span class="n">{x.n}</span>
+          </button>
+        ))}
+      </div>
+
+      <PhotoGrid photos={all} lang={lang} />
       <p class="empty meta" hidden>{s.articles.empty}</p>
     </article>
   </div>
 </Base>
 
 <script>
-  import { initYearTimeline, inYearRange, yearSelFromUrl, yearSelToUrl } from '../scripts/yearRange';
+  import { initYearTimeline, inYearRange, yearSelFromUrl, yearSelToUrl, type YearSel } from '../scripts/yearRange';
 
   const page = document.getElementById('gallery')!;
   const grid = page.querySelector<HTMLElement>('.photo-grid')!;
@@ -44,12 +58,19 @@ const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLa
 
   // /galerie/<year> preselects that year; otherwise ?year= / ?from=&to= from the URL.
   const preset = page.dataset.year;
-  const state = preset && !location.search ? { from: preset, to: preset } : yearSelFromUrl();
+  const params = new URLSearchParams(location.search);
+  const state: YearSel & { source: string } = {
+    ...(preset && !location.search ? { from: preset, to: preset } : yearSelFromUrl()),
+    source: params.get('zdroj') ?? '',
+  };
+  const srcBtns = [...page.querySelectorAll<HTMLButtonElement>('[data-source-filter]')];
+  const wanted = { galerie: 'gallery', clanky: 'article' } as Record<string, string>;
+  srcBtns.forEach((b) => b.addEventListener('click', () => { state.source = b.dataset.sourceFilter ?? ''; render(); }));
 
   const render = () => {
     let shown = 0;
     for (const el of entries) {
-      const ok = inYearRange(state, el.dataset.year ?? '');
+      const ok = inYearRange(state, el.dataset.year ?? '') && (!state.source || el.dataset.source === wanted[state.source]);
       el.hidden = !ok;
       if (ok) shown++;
     }
@@ -58,6 +79,8 @@ const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLa
     // keep the address shareable: /galerie?year=… or ?from=…&to=…
     const url = new URL(page.dataset.base!, location.origin);
     yearSelToUrl(url, state);
+    if (state.source) url.searchParams.set('zdroj', state.source);
+    srcBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sourceFilter ?? '') === state.source)));
     if (url.pathname + url.search !== location.pathname.replace(/\/$/, '') + location.search) {
       history.replaceState(null, '', url);
     }
@@ -68,6 +91,21 @@ const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLa
 
 <style>
   header { margin-bottom: 1rem; }
+  .source-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.25rem; }
+  .source-filter button {
+    --c: var(--accent);
+    display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .9rem; border-radius: 999px; border: 0; cursor: pointer;
+    font-family: var(--mono); font-size: .8rem; font-weight: 700; letter-spacing: .04em;
+    background: var(--chip-bg); color: var(--text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent);
+    transition: background .15s, color .15s, transform .15s var(--ease);
+  }
+  .source-filter button.art { --c: #6d5bd0; }
+  .source-filter button:hover { background: color-mix(in srgb, var(--c) 16%, transparent); transform: translateY(-1px); }
+  .source-filter button[aria-pressed='true'] { background: var(--c); color: #fff; box-shadow: none; }
+  .source-filter i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); }
+  .source-filter button[aria-pressed='true'] i { background: #fff; }
+  .source-filter .n { font-weight: 400; opacity: .7; }
   .empty { text-align: center; margin-top: 1rem; }
   :global(.photo-grid > [hidden]) { display: none; }
 </style>

@@ -5,12 +5,15 @@
  */
 import { Image, getImage } from 'astro:assets';
 import type { Photo } from '../lib/gallery';
+import { t, type Lang } from '../i18n';
 
 interface Props {
   photos: Photo[];
+  lang?: Lang;
 }
 
-const { photos } = Astro.props;
+const { photos, lang = 'cs' } = Astro.props;
+const fromArticle = t(lang).gallery.fromArticle;
 const withFull = await Promise.all(
   photos.map(async (p) => ({
     ...p,
@@ -37,13 +40,9 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
     if (single) {
       const p = single;
       return (
-        <a class="photo-tile" href={p.full} data-year={String(p.year)} data-caption={p.title} data-date={String(p.year)} data-article-href={p.article?.href} data-article-title={p.article?.title}>
+        <a class="photo-tile" href={p.full} data-year={String(p.year)} data-source={p.article ? 'article' : 'gallery'} data-caption={p.caption ?? p.title} data-date={String(p.year)} data-article-href={p.article?.href} data-article-title={p.article?.title}>
           <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" style={p.position ? `object-position: ${p.position}` : undefined} />
-          {p.article && (
-            <span class="badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
-            </span>
-          )}
+          {p.article && <span class="src-tag">{fromArticle}</span>}
           <span class="caption"><span>{p.title}</span><span>{p.year}</span></span>
         </a>
       );
@@ -51,12 +50,12 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
     const album = e as Item[];
     const first = album[0];
     return (
-      <div class="album" data-lightbox="a" data-year={String(first.year)}>
+      <div class="album" data-lightbox="a" data-year={String(first.year)} data-source="article">
         {album.map((p, i) => (
           <a
             class:list={['photo-tile', { extra: i > 0 }]}
             href={p.full}
-            data-caption={p.title}
+            data-caption={p.caption ?? p.title}
             data-date={String(p.year)}
             data-article-href={p.article?.href}
             data-article-title={p.article?.title}
@@ -66,6 +65,7 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
             {i === 0 && (
               <>
                 <Image src={first.image} alt={`${first.title} (${first.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" style={first.position ? `object-position: ${first.position}` : undefined} />
+                <span class="src-tag">{fromArticle}</span>
                 <span class="badge count" aria-label={`${album.length}`}>
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 15V5a2 2 0 0 1 2-2h10"/></svg>
                   {album.length}
@@ -87,6 +87,15 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
     color: #fff; background: rgba(10, 18, 32, .6); backdrop-filter: blur(6px);
     font-family: var(--mono); font-size: .78rem; font-weight: 700;
   }
+
+  /* "From an article" tag */
+  .src-tag {
+    position: absolute; top: .55rem; left: .55rem; display: inline-flex; align-items: center; gap: .35rem;
+    height: 1.6rem; padding: 0 .6rem; border-radius: 999px; pointer-events: none;
+    color: #fff; background: color-mix(in srgb, #6d5bd0 82%, transparent); backdrop-filter: blur(6px);
+    font-family: var(--mono); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .src-tag::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: #fff; }
 
   /* Album: first photo on top of a small stack */
   .album { position: relative; isolation: isolate; }

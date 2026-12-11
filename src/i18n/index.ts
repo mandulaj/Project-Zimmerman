@@ -75,6 +75,10 @@ export const ui = {
       more: 'Celá galerie →',
       intro: 'Fotografie z cest a hor. Kliknutím fotku zvětšíte, šipkami listujete.',
       byYear: 'Procházet podle roku',
+      bySource: 'Zdroj',
+      curated: 'Galerie',
+      fromArticles: 'Z článků',
+      fromArticle: 'Z článku',
       description: 'Fotografie z cest a hor – Tibet, Pamír, Sibiř, Andy a další.',
     },
     articles: {
@@ -223,6 +227,10 @@ export const ui = {
       more: 'Full gallery →',
       intro: 'Photographs from journeys and mountains. Click a photo to enlarge it, use the arrow keys to browse.',
       byYear: 'Browse by year',
+      bySource: 'Source',
+      curated: 'Gallery',
+      fromArticles: 'From articles',
+      fromArticle: 'From an article',
       description: 'Photographs from journeys and mountains – Tibet, the Pamirs, Siberia, the Andes and more.',
     },
     articles: {

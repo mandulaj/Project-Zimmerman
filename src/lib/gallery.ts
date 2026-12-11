@@ -21,6 +21,8 @@ export interface Photo {
   position?: string;
   /** Article the photo comes from (photos collected from articles). */
   article?: { title: string; href: string };
+  /** Photo caption from the article (the alt text), if it has one. */
+  caption?: string;
 }
 
 const galleryFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.{jpg,jpeg,png,webp}', {
@@ -71,17 +73,17 @@ export async function getArticlePhotos(lang: Lang = 'cs'): Promise<Photo[]> {
       ? { title: en.data.title, href: route('en', 'articles', en.id) }
       : { title: a.data.title, href: route('cs', 'articles', a.id) };
 
-    const add = (key: string) => {
+    const add = (key: string, caption?: string) => {
       const mod = articleFiles[key];
       if (!mod || seen.has(key) || !isPhoto(key)) return;
       seen.add(key);
       const img = mod.default;
       const position = key === coverKey ? coverFocus(a) : img.height > img.width ? '50% 25%' : undefined;
-      photos.push({ file: key, title: article.title, year, tags: [], image: img, article, position });
+      photos.push({ file: key, title: article.title, year, tags: [], image: img, article, position, caption: caption || undefined });
     };
 
     const coverKey = coverPath(a)?.replace('../../assets/', '../assets/');
-    for (const m of (a.body ?? '').matchAll(MD_IMAGE)) add(`../assets/articles/${m[2]}`);
+    for (const m of (a.body ?? '').matchAll(MD_IMAGE)) add(`../assets/articles/${m[2]}`, m[1].trim());
     const cover = coverPath(a);
     if (cover?.startsWith('../../assets/articles/')) add(cover.replace('../../assets/', '../assets/'));
   }
