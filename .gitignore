@@ -1,10 +1,14 @@
-*.log
-.DS_Store
-*.db
-build
+# dependencies
 node_modules
-.publish
 
-# Astro
+# Astro build output and cache
 dist
 .astro
+
+# local secrets (e.g. ANTHROPIC_API_KEY for npm run translate)
+.env
+.env.*
+
+# OS / editor noise
+*.log
+.DS_Store

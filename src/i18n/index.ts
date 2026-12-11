@@ -1,6 +1,5 @@
 export const LANGS = ['cs', 'en'] as const;
 export type Lang = (typeof LANGS)[number];
-export const DEFAULT_LANG: Lang = 'cs';
 
 /** Route prefixes per language. Keep in sync with the files in src/pages. */
 export const ROUTES = {
@@ -139,10 +138,8 @@ export const ui = {
       playVideo: '↻ Přehrát video',
       skip: 'Přeskočit ›',
       soundOn: 'Zapnout zvuk',
-      introVideo: 'Úvodní video',
       pages: 'stran',
       illustrations: 'Ilustrace',
-      sample: 'Ukázka',
       related: 'Související',
       route: { title: 'Trasa cesty', read: 'Číst článek' },
       contactAuthor: 'Napsat autorce',
@@ -295,10 +292,8 @@ export const ui = {
       playVideo: '↻ Play video',
       skip: 'Skip ›',
       soundOn: 'Turn sound on',
-      introVideo: 'Intro video',
       pages: 'pages',
       illustrations: 'Illustrations',
-      sample: 'Sample',
       related: 'Related',
       route: { title: 'The route', read: 'Read the article' },
       contactAuthor: 'Contact the author',
