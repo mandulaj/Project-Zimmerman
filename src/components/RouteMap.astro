@@ -1,40 +1,108 @@
 ---
 /**
- * Vladivostop route map: Russia outline with the cities of the journey, joined by a dashed line.
- * Cities with an `href` in src/data/vladivostop-route.ts become links.
+ * Vladivostop route map: Russia outline with the cities of the journey, joined by a gently
+ * wavy line. Cities with a photo show it on hover and open it full screen on click; cities with
+ * an article open the article. Data: src/data/vladivostop-route.ts.
  */
 import { getImage } from 'astro:assets';
 import mapImg from '../assets/rusko-mapa.png';
-import { ROUTE } from '../data/vladivostop-route';
-import { t, type Lang } from '../i18n';
+import { ROUTE, ROUTE_ARTICLE } from '../data/vladivostop-route';
+import { getCsArticles, getTranslations } from '../lib/articles';
+import { t, route, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const s = t(lang).books.route;
+const s = t(lang);
 // the outline is used as a mask, so the land takes the theme colour (light/dark)
 const land = (await getImage({ src: mapImg, width: 1612, format: 'webp' })).src;
 const ratio = mapImg.width / mapImg.height;
-const points = ROUTE.map((c) => `${c.x * ratio},${c.y}`).join(' ');
+
+// --- the wavy line: through every city, with a small sideways bend between each pair ---
+// Deterministic "random" (same line on every build).
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const P = ROUTE.map((c) => [c.x * ratio, c.y] as const);
+const pts: (readonly [number, number])[] = [P[0]];
+for (let i = 1; i < P.length; i++) {
+  const [ax, ay] = P[i - 1], [bx, by] = P[i];
+  const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+  const bend = len * (0.08 + rnd() * 0.1) * (i % 2 ? 1 : -1); // ~8–18 % of the segment, alternating sides
+  const t0 = 0.4 + rnd() * 0.2;
+  pts.push([ax + dx * t0 - (dy / len) * bend, ay + dy * t0 + (dx / len) * bend], P[i]);
+}
+// Catmull-Rom → cubic Bézier: a smooth curve through all points
+const f = (n: number) => n.toFixed(2);
+let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+for (let i = 0; i < pts.length - 1; i++) {
+  const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+  d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
+}
+
+// --- links: articles (English translation when there is one) ---
+const cs = new Map((await getCsArticles()).map((a) => [a.id, a]));
+const tr = await getTranslations();
+const articleLink = (id: string) => {
+  const en = lang === 'en' ? tr.get(id) : undefined;
+  if (en) return { href: route('en', 'articles', en.id), title: en.data.title };
+  const c = cs.get(id);
+  return c ? { href: route('cs', 'articles', c.id), title: c.data.title } : undefined;
+};
+const from = articleLink(ROUTE_ARTICLE);
+
+const cities = await Promise.all(
+  ROUTE.map(async (c) => {
+    const article = c.article ? articleLink(c.article) : undefined;
+    const thumb = c.photo ? (await getImage({ src: c.photo, width: 360, format: 'webp' })).src : undefined;
+    const full = c.photo ? (await getImage({ src: c.photo, width: 1600, format: 'webp' })).src : undefined;
+    return { ...c, articleLink: article, thumb, full, fromLink: c.from ? articleLink(c.from) : from };
+  }),
+);
 ---
 
 <section class="route">
-  <h3 class="mono">{s.title}</h3>
+  <h3 class="mono">{s.books.route.title}</h3>
   <div class="scroller">
-    <div class="map" style={`--land: url(${land}); aspect-ratio: ${mapImg.width} / ${mapImg.height}`}>
+    <div class="map" style={`--land: url(${land}); aspect-ratio: ${mapImg.width} / ${mapImg.height}`} data-lightbox="a.photo">
       <div class="land" aria-hidden="true"></div>
       <svg viewBox={`0 0 ${100 * ratio} 100`} preserveAspectRatio="none" aria-hidden="true">
-        <polyline points={points} />
+        <path d={d} />
       </svg>
       <ul>
-        {ROUTE.map((c) => {
-          const Tag = c.href ? 'a' : 'span';
+        {cities.map((c) => {
+          const name = c.name[lang];
+          const caption = c.caption?.[lang];
+          const inner = (
+            <>
+              <i class="dot"></i><span class="name">{name}</span>
+              {c.thumb && (
+                <span class="preview" aria-hidden="true">
+                  <img src={c.thumb} alt="" loading="lazy" />
+                  <span class="pv-text">
+                    <strong>{c.articleLink ? c.articleLink.title : name}</strong>
+                    {caption && <span>{caption}</span>}
+                    {c.articleLink && <span class="pv-more">{s.books.route.read} →</span>}
+                  </span>
+                </span>
+              )}
+            </>
+          );
           return (
-            <li class={`city ${c.label}`} style={`left: ${c.x}%; top: ${c.y}%`}>
-              <Tag href={c.href} class={c.href ? 'linked' : undefined}>
-                <i class="dot"></i><span class="name">{c.name[lang]}</span>
-              </Tag>
+            <li class={`city ${c.label}${c.x > 80 ? ' east' : ''}`} style={`left: ${c.x}%; top: ${c.y}%`}>
+              {c.articleLink ? (
+                <a href={c.articleLink.href} class="linked">{inner}</a>
+              ) : c.full ? (
+                <a
+                  href={c.full}
+                  class="linked photo"
+                  data-caption={caption ? `${name} – ${caption}` : name}
+                  data-article-href={c.fromLink?.href}
+                  data-article-title={c.fromLink?.title}
+                >{inner}</a>
+              ) : (
+                <span>{inner}</span>
+              )}
             </li>
           );
         })}
@@ -46,19 +114,21 @@ const points = ROUTE.map((c) => `${c.x * ratio},${c.y}`).join(' ');
 <style>
   .route { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--divider); }
   h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .75rem; }
-  .scroller { overflow-x: auto; overscroll-behavior-x: contain; }
+  /* room above the map so hover previews of the eastern cities are not cut off */
+  .scroller { overflow-x: auto; overscroll-behavior-x: contain; padding-top: 1rem; margin-top: -1rem; }
   .map { position: relative; min-width: 640px; }
   .land {
     position: absolute; inset: 0; background: var(--chip-hover);
     -webkit-mask: var(--land) center / contain no-repeat; mask: var(--land) center / contain no-repeat;
   }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  polyline {
+  path {
     fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 5;
     stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .7;
   }
   ul { margin: 0; padding: 0; list-style: none; }
   .city { position: absolute; transform: translate(-50%, -50%); }
+  .city:hover, .city:focus-within { z-index: 5; }
   .city > * {
     display: flex; align-items: center; gap: .3rem; position: relative;
     font-size: .78rem; font-weight: 700; color: var(--accent); text-decoration: none; white-space: nowrap;
@@ -68,6 +138,9 @@ const points = ROUTE.map((c) => `${c.x * ratio},${c.y}`).join(' ');
     background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--accent);
     transition: transform .2s var(--ease);
   }
+  /* cities with a photo or article: hollow ring that fills on hover */
+  .linked .dot { width: 1rem; height: 1rem; background: var(--bg); border: 3px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .linked:hover .dot, .linked:focus-visible .dot { background: var(--accent); }
   /* the dot sits on the point; the name hangs to its left or right */
   .name { position: absolute; top: 50%; transform: translateY(-50%); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); }
   .right .name { left: calc(100% + .3rem); }
@@ -76,4 +149,24 @@ const points = ROUTE.map((c) => `${c.x * ratio},${c.y}`).join(' ');
   .city:hover .dot { transform: scale(1.3); }
   .linked { cursor: pointer; }
   .linked:hover .name { text-decoration: underline; }
+
+  /* hover preview above the dot */
+  .preview {
+    position: absolute; bottom: calc(100% + .7rem); left: 50%; width: 13rem;
+    display: grid; border-radius: .8rem; overflow: hidden;
+    background: var(--panel-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+    white-space: normal; font-weight: 400; color: var(--text);
+    opacity: 0; pointer-events: none; transform: translate(-50%, .4rem) scale(.97);
+    transition: opacity .18s, transform .18s var(--ease);
+  }
+  .preview img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+  .pv-text { display: grid; gap: .15rem; padding: .55rem .7rem .65rem; font-size: .8rem; line-height: 1.3; }
+  .pv-text strong { font-size: .85rem; }
+  .pv-more { color: var(--accent); font-weight: 700; }
+  .linked:hover .preview, .linked:focus-visible .preview { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  /* cities near the right edge: preview opens to the left */
+  .east .preview { left: auto; right: -1rem; transform: translateY(.4rem) scale(.97); }
+  .east .linked:hover .preview, .east .linked:focus-visible .preview { transform: none; }
+  @media (hover: none) and (pointer: coarse) { .preview { display: none; } }
 </style>

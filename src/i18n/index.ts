@@ -136,7 +136,7 @@ export const ui = {
       illustrations: 'Ilustrace',
       sample: 'Ukázka',
       related: 'Související',
-      route: { title: 'Trasa cesty' },
+      route: { title: 'Trasa cesty', read: 'Číst článek' },
       contactAuthor: 'Napsat autorce',
       authorTitle: 'O autorce',
       author:
@@ -284,7 +284,7 @@ export const ui = {
       illustrations: 'Illustrations',
       sample: 'Sample',
       related: 'Related',
-      route: { title: 'The route' },
+      route: { title: 'The route', read: 'Read the article' },
       contactAuthor: 'Contact the author',
       authorTitle: 'About the author',
       author:
