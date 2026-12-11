@@ -1,16 +1,19 @@
 name: Build and deploy
 
-# Every change is built first. Only if the check and the build succeed is the result published,
-# so a broken article or a missing image can never take the live site down – the previous
-# version simply stays online and GitHub reports the failed run (e-mail + red ✗ on the commit).
+# Every change is checked and built first, in its own job. Only if that job succeeds does the
+# deploy job publish the result, so a broken article or a missing image can never take the live
+# site down – the previous version simply stays online and GitHub reports the failed run
+# (e-mail + red ✗ on the commit). Pull requests are only built (the "Build" check, required
+# before merging); green minor/patch Dependabot updates are merged automatically.
 on:
   push:
     branches: [main]
   pull_request: # build-test only, never deploys
   workflow_dispatch:
 
+# Least privilege by default; jobs that need more ask for it.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -18,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,14 +40,67 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Publish dist/ to the gh-pages branch that GitHub Pages serves – only for main, only after
-      # a successful build.
-      - name: Deploy
+      # Hand the built site to the deploy job (only needed when it will deploy).
+      - name: Keep the built site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v4
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+
+  # Publish dist/ to the gh-pages branch that GitHub Pages serves – only for main, and only
+  # after the Build job above has succeeded.
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
+      - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
           publish_branch: gh-pages
           cname: mandulova.cz
           commit_message: 'Deploy ${{ github.sha }}'
+
+  # Dependabot: once the Build check of its pull request is green, merge minor and patch
+  # updates automatically; major updates wait for a human. A merge made with GITHUB_TOKEN does
+  # not trigger the push workflow, so the deploy is started explicitly afterwards.
+  dependabot-automerge:
+    name: Dependabot auto-merge
+    needs: build
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge and deploy
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr merge --merge --delete-branch "$PR_URL"
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+      - name: Major update – leave for review
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        env:
+          DEPS: ${{ steps.meta.outputs.dependency-names }}
+        run: echo "::notice::Major update ($DEPS) – merge manually after review."
