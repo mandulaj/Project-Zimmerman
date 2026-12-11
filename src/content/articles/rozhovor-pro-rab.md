@@ -1,5 +1,6 @@
 ---
 title: "Sněžná leopardice"
+tags: [rozhovor]
 cover: ../../assets/articles/rozhovor-pro-rab/rozhovor-pro-rab-1.jpg
 date: 2019-12-02
 source:

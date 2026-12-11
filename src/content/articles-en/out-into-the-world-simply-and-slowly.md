@@ -1,5 +1,6 @@
 ---
 title: Out into the world, simply and slowly!
+tags: [rozhovor]
 cover: ../../assets/articles/hobulet/HOBULET.jpg
 date: 2020-08-26
 order: 12

@@ -1,5 +1,6 @@
 ---
 title: Wooden skis are a timeless hit
+tags: [rozhovor]
 cover: ../../assets/articles/drevene-lyze-jsou-nestarnouci-hit/drevene-lyze-jsou-nestarnouci-hit-1.jpg
 date: 2017-10-11
 order: 13

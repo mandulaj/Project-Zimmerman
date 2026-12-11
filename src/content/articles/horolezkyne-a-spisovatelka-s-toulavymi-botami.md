@@ -1,5 +1,6 @@
 ---
 title: "Horolezkyně a spisovatelka s toulavými botami"
+tags: [rozhovor]
 year: 2018
 order: 15
 ---

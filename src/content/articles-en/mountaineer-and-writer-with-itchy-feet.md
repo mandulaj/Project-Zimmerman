@@ -1,5 +1,6 @@
 ---
 title: A mountaineer and writer with itchy feet
+tags: [rozhovor]
 year: 2018
 order: 15
 translationOf: horolezkyne-a-spisovatelka-s-toulavymi-botami

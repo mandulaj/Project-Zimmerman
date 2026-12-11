@@ -21,6 +21,7 @@ GitHub pošle e-mail s červeným ✗. Stav je vidět na záložce **Actions**.
    - `title:` název článku (v uvozovkách),
    - `date:` datum vydání ve tvaru `2024-06-15` (nebo jen `year: 2024`),
    - `cover:` úvodní fotka (viz bod 2), řádky s `#` jsou jen poznámky – můžeš je smazat,
+   - rozhovor označ řádkem `tags: [rozhovor]` (bez něj je to článek),
    - pod druhou čárou `---` je text článku. Odstavce odděluj prázdným řádkem.
 6. Dole **Commit changes…** → nech „Commit directly to the main branch“ → **Commit changes**.
 

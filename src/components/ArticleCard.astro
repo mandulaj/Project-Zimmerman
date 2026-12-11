@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { accentFor, articleTime, articleWhen, articleYear, coverFocus, excerptOf, fold, readingMinutes, sourceId, type ListedArticle } from '../lib/articles';
 import { route } from '../i18n';
+import TagChip from './TagChip.astro';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -32,6 +33,7 @@ const threadUrl = new URL(route('cs', 'articles', threadId), Astro.site).href;
   data-order={item.entry.data.order}
   data-title={fold(title)}
   data-featured={featured ? '1' : undefined}
+  data-tags={item.entry.data.tags.join(' ')}
   data-thread-id={threadId}
   data-thread-url={threadUrl}
   data-thread-title={title}
@@ -44,6 +46,7 @@ const threadUrl = new URL(route('cs', 'articles', threadId), Astro.site).href;
       {featured && <span class="star mono">★ {s.articles.featured}</span>}
       <h3 lang={foreign ? item.lang : undefined}>{title}</h3>
       <p class="meta">
+        {item.entry.data.tags.map((tag) => <TagChip tag={tag} lang={lang} />)}
         {foreign && <span class="badge">{s.articles.onlyCzech}</span>}
         {when && <time datetime={when.iso}>{when.label}</time>}
         {when && <span aria-hidden="true"> · </span>}

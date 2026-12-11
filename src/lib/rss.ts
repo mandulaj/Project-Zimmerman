@@ -1,6 +1,7 @@
 import rss from '@astrojs/rss';
 import { articleTime, excerptOf, getListedArticles } from './articles';
 import { SITE } from './site';
+import { TAGS } from '../data/tags';
 import { t, route, type Lang } from '../i18n';
 
 /** RSS feed of the articles in one language (newest first). */
@@ -19,7 +20,7 @@ export async function articlesFeed(lang: Lang, site: URL) {
         link: href,
         description: excerptOf(entry),
         pubDate: time !== undefined ? new Date(time) : undefined,
-        categories: entry.data.tags,
+        categories: entry.data.tags.map((tag) => TAGS[tag][lang]),
       };
     }),
   });

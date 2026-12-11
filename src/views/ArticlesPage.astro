@@ -5,6 +5,7 @@ import Timeline from '../components/Timeline.astro';
 import { feedHref } from '../lib/rss';
 import { articleYear, getListedArticles, plainText, fold } from '../lib/articles';
 import { t, route, otherLang, type Lang } from '../i18n';
+import { TAGS, TAG_IDS } from '../data/tags';
 
 interface Props {
   lang: Lang;
@@ -16,6 +17,7 @@ const items = await getListedArticles(lang);
 const anyFallback = items.some((i) => i.lang !== lang);
 
 const years = [...new Set(items.map((i) => articleYear(i.entry)).filter((y): y is number => y !== undefined))].sort((x, y) => y - x); // newest first
+const tagCounts = TAG_IDS.map((id) => ({ id, n: items.filter((i) => i.entry.data.tags.includes(id)).length })).filter((x) => x.n > 0);
 const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) === undefined) ? [...years, 'undated'] : years;
 ---
 
@@ -36,6 +38,15 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
       </header>
 
       <Timeline years={timeline} label={a.byYear} allLabel={a.all} labelFor={(y) => (y === 'undated' ? a.undated : String(y))} />
+
+      <div class="tag-filter" role="group" aria-label={a.byType}>
+        <button type="button" data-tag="" aria-pressed="true">{a.all} <span class="n">{items.length}</span></button>
+        {tagCounts.map(({ id, n }) => (
+          <button type="button" data-tag={id} aria-pressed="false" style={`--tag: ${TAGS[id].color}`}>
+            <i aria-hidden="true"></i>{TAGS[id].plural[lang]} <span class="n">{n}</span>
+          </button>
+        ))}
+      </div>
 
       <div class="toolbar">
         <div class="search">
@@ -83,6 +94,7 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
   const input = document.getElementById('q') as HTMLInputElement;
   const sortSel = document.getElementById('sort') as HTMLSelectElement;
   const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
+  const tagBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-tag]')];
   const empty = document.querySelector<HTMLElement>('.empty')!;
   const count = document.querySelector<HTMLElement>('.count')!;
   const undatedLabel = list.dataset.undated ?? '';
@@ -93,6 +105,7 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
   const store = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
   const state = {
     q: params.get('q') ?? '',
+    tag: params.get('tag') ?? '',
     ...yearSelFromUrl(params),
     sort: params.get('sort') ?? stored('articles-sort') ?? 'date',
     view: params.get('view') ?? stored('articles-view') ?? 'list',
@@ -113,6 +126,7 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
     const terms = fold(state.q).split(/\s+/).filter(Boolean);
     const matches = (li: HTMLElement) =>
       terms.every((t) => (li.dataset.search ?? '').includes(t)) &&
+      (!state.tag || (li.dataset.tags ?? '').split(' ').includes(state.tag)) &&
       inYearRange(state, li.dataset.year || 'undated');
 
     const sorted = [...cards].sort(comparators[state.sort] ?? byDate);
@@ -139,16 +153,18 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
     }
 
     empty.hidden = shown > 0;
-    count.textContent = terms.length || state.from ? `${shown} / ${cards.length}` : '';
+    tagBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tag ?? '') === state.tag)));
+    count.textContent = terms.length || state.from || state.tag ? `${shown} / ${cards.length}` : '';
     list.classList.toggle('view-grid', state.view === 'grid');
-    viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+    tagBtns.forEach((b) => b.addEventListener('click', () => { state.tag = b.dataset.tag ?? ''; render(); }));
+  viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
     timeline.refresh(state);
     sortSel.value = state.sort;
 
     const url = new URL(location.href);
     const set = (k: string, v: string, def: string) => (v && v !== def ? url.searchParams.set(k, v) : url.searchParams.delete(k));
     yearSelToUrl(url, state);
-    set('q', state.q, ''); set('sort', state.sort, 'date'); set('view', state.view, 'list');
+    set('q', state.q, ''); set('tag', state.tag, ''); set('sort', state.sort, 'date'); set('view', state.view, 'list');
     history.replaceState(null, '', url);
   }
 
@@ -161,6 +177,20 @@ const timeline: (number | string)[] = items.some((i) => articleYear(i.entry) ===
 
 <style>
   header { margin-bottom: 1rem; }
+  .tag-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .25rem; }
+  .tag-filter button {
+    --tag: var(--accent);
+    display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .9rem; border-radius: 999px; border: 0; cursor: pointer;
+    font-family: var(--mono); font-size: .8rem; font-weight: 700; letter-spacing: .04em;
+    background: var(--chip-bg); color: var(--text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tag) 25%, transparent);
+    transition: background .15s, color .15s, transform .15s var(--ease);
+  }
+  .tag-filter button:hover { background: color-mix(in srgb, var(--tag) 16%, transparent); transform: translateY(-1px); }
+  .tag-filter button[aria-pressed='true'] { background: var(--tag); color: #fff; box-shadow: none; }
+  .tag-filter i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--tag); }
+  .tag-filter button[aria-pressed='true'] i { background: #fff; }
+  .tag-filter .n { font-weight: 400; opacity: .7; }
   .title-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
   .title-row h1 { margin-bottom: .3em; }
   .rss {

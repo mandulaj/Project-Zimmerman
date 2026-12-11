@@ -6,6 +6,9 @@
 
 title: "Název článku"
 
+# Druh: článek (clanek) nebo rozhovor. Bez tohoto řádku je to článek.
+# tags: [rozhovor]
+
 # Datum vydání (rok-měsíc-den). Když přesné datum neznáš, smaž řádek date a nech jen year.
 date: 2024-06-15
 # year: 2024

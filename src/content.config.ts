@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import type { SchemaContext } from 'astro:content';
+import { TAG_IDS } from './data/tags';
 
 const base = ({ image }: SchemaContext) =>
   z.object({
@@ -18,7 +19,8 @@ const base = ({ image }: SchemaContext) =>
     year: z.number().int().optional(),
     // Manual ordering for articles without a date (lower = newer).
     order: z.number().default(999),
-    tags: z.array(z.string()).default([]),
+    // Kind of article (see src/data/tags.ts): clanek (default) or rozhovor.
+    tags: z.array(z.enum(TAG_IDS)).default(['clanek']),
     // Where the article was originally published online, if anywhere.
     source: z.object({ name: z.string(), url: z.url() }).optional(),
     draft: z.boolean().default(false),

@@ -1,5 +1,6 @@
 ---
 title: Skiing on ash-wood skis turns me into a poet
+tags: [rozhovor]
 date: 2018-02-27
 order: 19
 source:

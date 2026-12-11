@@ -1,5 +1,6 @@
 ---
 title: "Jízda na jasanových lyžích ze mě dělá básníka"
+tags: [rozhovor]
 date: 2018-02-27
 source:
   name: "Bezkuj.com"

@@ -1,5 +1,6 @@
 ---
 title: "Do světa snadno a pomalu!"
+tags: [rozhovor]
 cover: ../../assets/articles/hobulet/HOBULET.jpg
 date: 2020-08-26
 source:
