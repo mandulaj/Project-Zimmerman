@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { PARTNERS } from '../data/partners';
+import { t, route, otherLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<Base lang={lang} title={s.partners.title} description={s.partners.description} alternate={route(otherLang(lang), 'partners')}>
+  <div class="wrap-narrow section">
+    <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
+    <article class="panel glass">
+      <h1 class="th">{s.partners.title}</h1>
+      <p class="intro">{s.partners.intro}</p>
+      <ul class="grid">
+        {PARTNERS.map((p) => {
+          const Tag = p.url ? 'a' : 'div';
+          return (
+            <li>
+              <Tag class="partner" href={p.url} rel={p.url ? 'noopener' : undefined}>
+                <span class="logo"><Image src={p.logo} alt={p.name} width={480} /></span>
+                <span class="name">{p.name}{p.url && ' ↗'}</span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .intro { color: var(--muted); font-size: 1.1rem; }
+  .grid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+  .partner {
+    display: grid; gap: .6rem; height: 100%; padding: 1rem; border-radius: var(--radius);
+    background: var(--card-bg); color: var(--text); text-decoration: none;
+    transition: background .15s, transform .15s var(--ease);
+  }
+  a.partner:hover { background: var(--card-hover); transform: translateY(-2px); }
+  .logo { display: grid; place-items: center; height: 8rem; background: #fff; border-radius: calc(var(--radius) - .4rem); padding: .75rem; }
+  .logo :global(img) { display: block; max-width: 100%; max-height: 6.5rem; width: auto; height: auto; }
+  .name { font-weight: 600; text-align: center; }
+  a.partner .name { color: var(--accent); }
+</style>

@@ -1,0 +1,79 @@
+---
+/**
+ * Vladivostop route map: Russia outline with the cities of the journey, joined by a dashed line.
+ * Cities with an `href` in src/data/vladivostop-route.ts become links.
+ */
+import { getImage } from 'astro:assets';
+import mapImg from '../assets/rusko-mapa.png';
+import { ROUTE } from '../data/vladivostop-route';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang).books.route;
+// the outline is used as a mask, so the land takes the theme colour (light/dark)
+const land = (await getImage({ src: mapImg, width: 1612, format: 'webp' })).src;
+const ratio = mapImg.width / mapImg.height;
+const points = ROUTE.map((c) => `${c.x * ratio},${c.y}`).join(' ');
+---
+
+<section class="route">
+  <h3 class="mono">{s.title}</h3>
+  <div class="scroller">
+    <div class="map" style={`--land: url(${land}); aspect-ratio: ${mapImg.width} / ${mapImg.height}`}>
+      <div class="land" aria-hidden="true"></div>
+      <svg viewBox={`0 0 ${100 * ratio} 100`} preserveAspectRatio="none" aria-hidden="true">
+        <polyline points={points} />
+      </svg>
+      <ul>
+        {ROUTE.map((c) => {
+          const Tag = c.href ? 'a' : 'span';
+          return (
+            <li class={`city ${c.label}`} style={`left: ${c.x}%; top: ${c.y}%`}>
+              <Tag href={c.href} class={c.href ? 'linked' : undefined}>
+                <i class="dot"></i><span class="name">{c.name[lang]}</span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .route { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--divider); }
+  h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .75rem; }
+  .scroller { overflow-x: auto; overscroll-behavior-x: contain; }
+  .map { position: relative; min-width: 640px; }
+  .land {
+    position: absolute; inset: 0; background: var(--chip-hover);
+    -webkit-mask: var(--land) center / contain no-repeat; mask: var(--land) center / contain no-repeat;
+  }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  polyline {
+    fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 5;
+    stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .7;
+  }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .city { position: absolute; transform: translate(-50%, -50%); }
+  .city > * {
+    display: flex; align-items: center; gap: .3rem; position: relative;
+    font-size: .78rem; font-weight: 700; color: var(--accent); text-decoration: none; white-space: nowrap;
+  }
+  .dot {
+    width: .8rem; height: .8rem; border-radius: 50%; flex: none;
+    background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--accent);
+    transition: transform .2s var(--ease);
+  }
+  /* the dot sits on the point; the name hangs to its left or right */
+  .name { position: absolute; top: 50%; transform: translateY(-50%); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); }
+  .right .name { left: calc(100% + .3rem); }
+  .left .name { right: calc(100% + .3rem); }
+  .below .name { top: calc(100% + .15rem); left: 50%; transform: translateX(-50%); width: 5.5rem; white-space: normal; text-align: center; line-height: 1.15; }
+  .city:hover .dot { transform: scale(1.3); }
+  .linked { cursor: pointer; }
+  .linked:hover .name { text-decoration: underline; }
+</style>

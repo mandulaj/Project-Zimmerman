@@ -132,6 +132,7 @@ const cvLinks = (year: string) =>
               LinkedIn
             </a>
           </div>
+          <p class="partners-link"><a href={route(lang, 'partners')}>{s.partners.link} →</a></p>
         </aside>
       </div>
     </section>
@@ -213,6 +214,7 @@ const cvLinks = (year: string) =>
   .article-list { display: grid; gap: .9rem; margin: 0; padding: 0; }
   .books-section { position: relative; }
 
+  .partners-link { margin-top: 1.25rem; font-size: .95rem; }
   .contact-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
   @media (max-width: 800px) { .contact-grid { grid-template-columns: 1fr; } }
   .elsewhere p { color: var(--muted); }

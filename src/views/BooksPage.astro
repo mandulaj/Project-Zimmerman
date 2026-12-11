@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Book3D from '../components/Book3D.astro';
 import VideoOverlay from '../components/VideoOverlay.astro';
+import RouteMap from '../components/RouteMap.astro';
 import { BOOKS } from '../data/books';
 import { getCsArticles, getTranslations } from '../lib/articles';
 import { SITE } from '../lib/site';
@@ -84,6 +85,7 @@ const related = (ids: string[]) =>
             </div>
           )}
         </div>
+        {b.id === 'vladivostop' && <div class="route-row"><RouteMap lang={lang} /></div>}
       </article>
     ))}
 
@@ -107,6 +109,7 @@ const related = (ids: string[]) =>
   .model { position: relative; perspective: 1400px; display: grid; place-items: center; min-height: 22rem; width: 100%; }
 
   .book { position: relative; }
+  .route-row { grid-column: 1 / -1; min-width: 0; }
 
   .replay { font-size: .85rem; }
   .kicker { text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 .25rem; font-size: .85rem; }

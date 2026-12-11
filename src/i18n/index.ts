@@ -9,6 +9,7 @@ export const ROUTES = {
   gallery: { cs: '/galerie', en: '/en/gallery' },
   books: { cs: '/knizky', en: '/en/books' },
   events: { cs: '/akce', en: '/en/events' },
+  partners: { cs: '/partneri', en: '/en/partners' },
 } as const;
 export type RouteKey = keyof typeof ROUTES;
 
@@ -134,6 +135,7 @@ export const ui = {
       illustrations: 'Ilustrace',
       sample: 'Ukázka',
       related: 'Související',
+      route: { title: 'Trasa cesty' },
       contactAuthor: 'Napsat autorce',
       authorTitle: 'O autorce',
       author:
@@ -146,6 +148,12 @@ export const ui = {
       more: 'Všechny akce →',
       details: 'Více informací ↗',
       description: 'Chystané přednášky, křty a akce Kateřiny Mandulové.',
+    },
+    partners: {
+      title: 'Partneři',
+      intro: 'Děkuji partnerům, kteří podpořili cestu a knihu Vladivostop.',
+      description: 'Partneři, kteří podpořili cestu a knihu Vladivostop Kateřiny Mandulové.',
+      link: 'Partneři',
     },
     share: {
       title: 'Sdílet článek',
@@ -273,6 +281,7 @@ export const ui = {
       illustrations: 'Illustrations',
       sample: 'Sample',
       related: 'Related',
+      route: { title: 'The route' },
       contactAuthor: 'Contact the author',
       authorTitle: 'About the author',
       author:
@@ -285,6 +294,12 @@ export const ui = {
       more: 'All events →',
       details: 'More information ↗',
       description: 'Upcoming talks, book launches and events with Kateřina Mandulová.',
+    },
+    partners: {
+      title: 'Partners',
+      intro: 'Thank you to the partners who supported the Vladivostop journey and book.',
+      description: 'Partners who supported Kateřina Mandulová’s Vladivostop journey and book.',
+      link: 'Partners',
     },
     share: {
       title: 'Share this article',
