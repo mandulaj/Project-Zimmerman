@@ -11,7 +11,7 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', en: 'en-GB' } },
       // leave out redirect stubs
-      filter: (page) => !/\/(kniha|akce\.html)\/?$/.test(page),
+      filter: (page) => !/\/(kniha|akce\.html|llms\.txt|sitemap\.xml)\/?$/.test(page),
     }),
   ],
   build: { format: 'directory' },
