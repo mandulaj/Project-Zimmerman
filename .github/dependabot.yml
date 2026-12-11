@@ -1,0 +1,20 @@
+# Monthly update pull requests for npm packages (Astro etc.) and GitHub Actions.
+# Each PR is built by the "Build and deploy" workflow (build-test only); merging it deploys.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ['*'] # one PR with all updates instead of many
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
