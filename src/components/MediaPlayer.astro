@@ -1,0 +1,79 @@
+---
+/**
+ * Audio player (file hosted on the site) or YouTube video for an article.
+ * The video is a click-to-play facade: nothing is loaded from YouTube (no cookies, no requests)
+ * until the visitor presses play; then the privacy-enhanced youtube-nocookie player is inserted.
+ */
+import { Image } from 'astro:assets';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  audio?: string;
+  youtube?: string;
+  poster?: ImageMetadata;
+  title: string;
+  lang: Lang;
+}
+const { audio, youtube, poster, title, lang } = Astro.props;
+const s = t(lang).media;
+---
+
+{youtube && (
+  <figure class="media video" data-youtube={youtube}>
+    <button type="button" class="yt-facade" aria-label={`${s.play}: ${title}`}>
+      {poster && <Image src={poster} alt="" widths={[640, 1280]} sizes="(max-width: 800px) 100vw, 46rem" />}
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>
+    </button>
+    <figcaption>{s.ytNote}</figcaption>
+  </figure>
+)}
+
+{audio && (
+  <figure class="media audio">
+    <figcaption>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z"/></svg>
+      {s.listen}
+      <a href={audio} download class="dl">{s.download} ↓</a>
+    </figcaption>
+    <audio controls preload="metadata" src={audio}></audio>
+  </figure>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((fig) => {
+    fig.querySelector('.yt-facade')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${fig.dataset.youtube}?autoplay=1&rel=0`;
+      iframe.title = 'YouTube';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      fig.querySelector('.yt-facade')!.replaceWith(iframe);
+      fig.querySelector('figcaption')?.remove();
+    });
+  });
+</script>
+
+<style>
+  .media { margin: 0 0 1.75rem; }
+  .video .yt-facade, .video iframe {
+    display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 1rem; overflow: hidden;
+    background: #000; box-shadow: var(--shadow);
+  }
+  .yt-facade { position: relative; padding: 0; cursor: pointer; }
+  .yt-facade :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s var(--ease), filter .3s; }
+  .yt-facade:hover :global(img) { transform: scale(1.02); filter: brightness(.85); }
+  .play {
+    position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 4.5rem; height: 4.5rem; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; background: color-mix(in srgb, #b44fc2 85%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35); transition: transform .2s var(--ease);
+  }
+  .yt-facade:hover .play { transform: scale(1.08); }
+  .video figcaption { margin-top: .5rem; font-size: .8rem; color: var(--muted); text-align: center; }
+  .audio {
+    padding: 1rem 1.1rem; border-radius: 1rem; background: color-mix(in srgb, #2b8fc4 10%, var(--card-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #2b8fc4 30%, transparent);
+  }
+  .audio figcaption { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-weight: 700; margin-bottom: .6rem; color: #2b8fc4; }
+  .audio .dl { margin-left: auto; font-weight: 400; font-size: .85rem; }
+  .audio audio { width: 100%; }
+</style>

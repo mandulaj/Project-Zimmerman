@@ -23,6 +23,12 @@ const base = ({ image }: SchemaContext) =>
     tags: z.array(z.enum(TAG_IDS)).default(['clanek']),
     // Where the article was originally published online, if anywhere.
     source: z.object({ name: z.string(), url: z.url() }).optional(),
+    // Audio recording (file in public/audio, e.g. "/audio/rozhovor.m4a") – shown as a player.
+    audio: z.string().optional(),
+    // YouTube video id (the part after watch?v=) – shown as a click-to-play video.
+    youtube: z.string().optional(),
+    // Length of the recording / video in minutes (shown instead of the reading time).
+    duration: z.number().optional(),
     draft: z.boolean().default(false),
     // Highlighted in lists and first under the "featured" sort.
     featured: z.boolean().default(false),

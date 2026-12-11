@@ -75,7 +75,8 @@ export async function getArticlePhotos(lang: Lang = 'cs'): Promise<Photo[]> {
 
     const add = (key: string, caption?: string) => {
       const mod = articleFiles[key];
-      if (!mod || seen.has(key) || !isPhoto(key)) return;
+      // media/ holds video thumbnails and radio artwork – not photos for the gallery
+      if (!mod || seen.has(key) || !isPhoto(key) || key.includes('/articles/media/')) return;
       seen.add(key);
       const img = mod.default;
       const position = key === coverKey ? coverFocus(a) : img.height > img.width ? '50% 25%' : undefined;

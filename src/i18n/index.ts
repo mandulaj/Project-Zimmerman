@@ -42,6 +42,8 @@ export const ui = {
     home: 'Domů',
     back: 'Zpět',
     readMin: (n: number) => `~${n} min čtení`,
+    listenMin: (n: number) => `${n} min záznamu`,
+    media: { play: 'Přehrát video', ytNote: 'Video se načte z YouTube až po kliknutí.', listen: 'Poslechnout rozhovor', download: 'Stáhnout záznam' },
     portrait: 'Portrét',
     booksNote: 'Tohle jsou moje knížky',
     about: {
@@ -194,6 +196,8 @@ export const ui = {
     home: 'Home',
     back: 'Back',
     readMin: (n: number) => `~${n} min read`,
+    listenMin: (n: number) => `${n} min recording`,
+    media: { play: 'Play video', ytNote: 'The video loads from YouTube only after you click.', listen: 'Listen to the interview', download: 'Download recording' },
     portrait: 'Portrait',
     booksNote: 'These are my books',
     about: {

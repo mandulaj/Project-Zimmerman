@@ -62,6 +62,15 @@ Anglický překlad se při změně automaticky neupraví – dej vědět Kubovi.
 Uprav `src/data/events.ts` – v souboru je ukázka. Akce se ukáže na `mandulova.cz/akce` a na hlavní
 stránce; po datu konání sama zmizí.
 
+## 6. Video nebo rozhovor z rádia
+
+Udělej nový článek (bod 1) a do údajů nahoře přidej:
+- video z YouTube: `youtube: W7XYwPlA0SE` (to, co je v odkazu za `watch?v=`), `tags: [rozhovor, video]`,
+- záznam (soubor .mp3/.m4a nahraj do složky `public/audio`): `audio: /audio/nazev-souboru.m4a`, `tags: [rozhovor, audio]`,
+- délku v minutách: `duration: 25`.
+
+Video se z YouTube načte až po kliknutí. Jako úvodní fotku (`cover:`) můžeš dát náhled videa.
+
 ---
 
 ### Když se něco nepovede

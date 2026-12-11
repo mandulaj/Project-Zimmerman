@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import EchoThread from '../components/EchoThread.astro';
 import ShareButtons from '../components/ShareButtons.astro';
 import TagChip from '../components/TagChip.astro';
+import MediaPlayer from '../components/MediaPlayer.astro';
 import { accentFor, articleWhen, coverPath, excerptOf, readingMinutes, sourceId, type AnyArticle } from '../lib/articles';
 import { t, route, type Lang } from '../i18n';
 
@@ -24,7 +25,7 @@ interface Props {
 
 const { lang, article, alternate, newer, older } = Astro.props;
 const s = t(lang);
-const { title, cover, tags, source } = article.data;
+const { title, cover, tags, source, audio, youtube } = article.data;
 const excerpt = excerptOf(article);
 const color = await accentFor(article);
 const when = articleWhen(article, lang);
@@ -32,7 +33,7 @@ const { Content } = await render(article);
 const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
 // Show the cover at the top unless the article text already contains that picture.
 const coverFile = coverPath(article);
-const showCover = Boolean(cover && coverFile && !(article.body ?? '').includes(coverFile));
+const showCover = Boolean(cover && coverFile && !youtube && !(article.body ?? '').includes(coverFile)); // a video shows the cover as its poster
 ---
 
 <Base lang={lang} title={title} description={excerpt} image={ogImage} alternate={alternate}>
@@ -45,7 +46,7 @@ const showCover = Boolean(cover && coverFile && !(article.body ?? '').includes(c
           {tags.map((tag) => <TagChip tag={tag} lang={lang} href={`${route(lang, 'articles')}?tag=${tag}`} />)}
           {when && <time datetime={when.iso}>{when.label}</time>}
           {when && <span aria-hidden="true"> · </span>}
-          <span>{s.readMin(readingMinutes(article.body))}</span>
+          <span>{article.data.duration ? s.listenMin(article.data.duration) : s.readMin(readingMinutes(article.body))}</span>
         </p>
         {'translationOf' in article.data && s.articles.aiNote && (
           <p class="ai-note">
@@ -59,6 +60,7 @@ const showCover = Boolean(cover && coverFile && !(article.body ?? '').includes(c
           </p>
         )}
       </header>
+      {(audio || youtube) && <MediaPlayer audio={audio} youtube={youtube} poster={cover} title={title} lang={lang} />}
       <div class:list={['prose', tags.includes('rozhovor') && 'is-interview']} data-lightbox="img">
         {showCover && cover && <Image src={cover} alt={title} class="cover" width={Math.min(cover.width, 1440)} />}
         <Content />
