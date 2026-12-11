@@ -12,7 +12,7 @@ import ArticleCard from '../components/ArticleCard.astro';
 import PhotoCarousel from '../components/PhotoCarousel.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { getListedArticles, getCsArticles, getTranslations } from '../lib/articles';
-import { getPhotos } from '../lib/gallery';
+import { getAllPhotos } from '../lib/gallery';
 import { SITE } from '../lib/site';
 import { t, route, otherLang, type Lang } from '../i18n';
 import panorama from '../assets/panorama.jpg';
@@ -25,7 +25,8 @@ interface Props {
 const { lang } = Astro.props;
 const s = t(lang);
 const articles = (await getListedArticles(lang)).slice(0, 4);
-const photos = getPhotos(lang);
+// carousel pool: every gallery and article photo; the browser shows a random handful on each visit
+const photos = await getAllPhotos(lang);
 const video = BOOKS.find((b) => b.video)?.video;
 const events = upcomingEvents().slice(0, 3);
 
@@ -110,7 +111,7 @@ const cvLinks = (year: string) =>
 
     <section id="galerie" class="section panel glass">
       <h2 class="section-link th"><a href={route(lang, 'gallery')}>{s.gallery.title} <span aria-hidden="true">→</span></a></h2>
-      <PhotoCarousel photos={photos} lang={lang} />
+      <PhotoCarousel photos={photos} lang={lang} pick={10} />
     </section>
 
     <section id="clanky" class="section panel glass">
