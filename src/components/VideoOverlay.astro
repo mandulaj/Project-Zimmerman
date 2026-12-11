@@ -56,18 +56,29 @@ const { webm, mp4, lang } = Astro.props;
         video.play().catch(() => close());
       });
     };
+    // Tell the page the video picture is gone (the little hitchhiker waits for this).
+    let announced = false;
+    const announce = () => {
+      if (announced) return;
+      announced = true;
+      window.dispatchEvent(new CustomEvent('vladivostop:video-done'));
+    };
     const close = () => {
       if (!open) return;
       open = false;
       overlay.classList.remove('on', 'fading');
       video.pause();
+      announce();
     };
 
     trigger?.addEventListener('mouseenter', () => { if (!played && !reduce) show(); });
     // 6 s before the end the picture fades out (quickly, 1 s) while the soundtrack plays to the end.
     const FADE_S = 6;
     video.addEventListener('timeupdate', () => {
-      if (open && video.duration && video.duration - video.currentTime <= FADE_S) overlay.classList.add('fading');
+      if (open && video.duration && video.duration - video.currentTime <= FADE_S && !overlay.classList.contains('fading')) {
+        overlay.classList.add('fading');
+        setTimeout(announce, 1000); // after the 1 s fade-out
+      }
     });
     video.addEventListener('ended', close);
     sound.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); video.muted = false; sound.hidden = true; });

@@ -1,7 +1,8 @@
 ---
 /**
  * The little hitchhiker from the Vladivostop cover, floating in the bottom-right side margin
- * on wide screens. She stands still and now and then sticks her thumb out (the animation
+ * on wide screens. She only shows up once the Vladivostop intro video has faded out
+ * (event 'vladivostop:video-done' from VideoOverlay) – no video, no girl. She stands still and now and then sticks her thumb out (the animation
  * plays once each time); hovering or clicking her makes her do it right away, and clicking
  * scrolls to the contact section. The animation is only
  * fetched on screens wide enough to show her.
@@ -9,7 +10,7 @@
  */
 ---
 
-<button class="stop-girl" type="button" aria-hidden="true" tabindex="-1" data-anim="/img/stop-girl.webp">
+<button class="stop-girl away" type="button" aria-hidden="true" tabindex="-1" data-anim="/img/stop-girl.webp">
   <img src="/img/stop-girl-still.webp" alt="" width="305" height="480" loading="lazy" decoding="async" />
 </button>
 
@@ -60,9 +61,16 @@
     // Hovering (or clicking) makes her wave right away, unless she is mid-wave.
     girl.addEventListener('mouseenter', () => { clearTimeout(timer); wave(); });
     girl.addEventListener('click', () => { clearTimeout(timer); wave(); });
-    const start = () => { clearTimeout(timer); if (wide.matches) timer = window.setTimeout(wave, 3500); };
+    const start = () => { clearTimeout(timer); if (wide.matches && !girl.classList.contains('away')) timer = window.setTimeout(wave, 3500); };
     wide.addEventListener('change', start);
-    start();
+    // Appear after the video, then wave right away (as if hitchhiking out of the film).
+    window.addEventListener('vladivostop:video-done', () => {
+      girl.classList.remove('away');
+      clearTimeout(timer);
+      timer = window.setTimeout(wave, 900);
+    }, { once: true });
+  } else if (girl) {
+    window.addEventListener('vladivostop:video-done', () => girl.classList.remove('away'), { once: true });
   }
 </script>
 
@@ -74,6 +82,9 @@
     animation: float 5s ease-in-out infinite;
   }
   @media (min-width: 1360px) { .stop-girl { display: block; } }
+  /* hidden until the Vladivostop video has played; then she slides up from the bottom edge */
+  .stop-girl { transition: transform .9s cubic-bezier(.2, .8, .2, 1), opacity .6s ease; }
+  .stop-girl.away { transform: translateY(130%); opacity: 0; pointer-events: none; animation-play-state: paused; }
   .stop-girl img { width: 100%; height: auto; box-shadow: none; border-radius: 0; filter: drop-shadow(0 10px 14px rgba(15, 27, 45, .22)); }
   /* soft shadow on the "ground" */
   .stop-girl::after {
