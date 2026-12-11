@@ -33,9 +33,8 @@ const s = t(lang).media;
     <figcaption>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z"/></svg>
       {s.listen}
-      <a href={audio} download class="dl">{s.download} ↓</a>
     </figcaption>
-    <audio controls preload="metadata" src={audio}></audio>
+    <audio controls controlslist="nodownload noplaybackrate" preload="metadata" src={audio} oncontextmenu="return false"></audio>
   </figure>
 )}
 
@@ -74,6 +73,5 @@ const s = t(lang).media;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, #2b8fc4 30%, transparent);
   }
   .audio figcaption { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-weight: 700; margin-bottom: .6rem; color: #2b8fc4; }
-  .audio .dl { margin-left: auto; font-weight: 400; font-size: .85rem; }
   .audio audio { width: 100%; }
 </style>

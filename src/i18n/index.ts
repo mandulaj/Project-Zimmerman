@@ -43,7 +43,7 @@ export const ui = {
     back: 'Zpět',
     readMin: (n: number) => `~${n} min čtení`,
     listenMin: (n: number) => `${n} min záznamu`,
-    media: { play: 'Přehrát video', ytNote: 'Video se načte z YouTube až po kliknutí.', listen: 'Poslechnout rozhovor', download: 'Stáhnout záznam' },
+    media: { play: 'Přehrát video', ytNote: 'Video se načte z YouTube až po kliknutí.', listen: 'Poslechnout rozhovor' },
     portrait: 'Portrét',
     booksNote: 'Tohle jsou moje knížky',
     about: {
@@ -197,7 +197,7 @@ export const ui = {
     back: 'Back',
     readMin: (n: number) => `~${n} min read`,
     listenMin: (n: number) => `${n} min recording`,
-    media: { play: 'Play video', ytNote: 'The video loads from YouTube only after you click.', listen: 'Listen to the interview', download: 'Download recording' },
+    media: { play: 'Play video', ytNote: 'The video loads from YouTube only after you click.', listen: 'Listen to the interview' },
     portrait: 'Portrait',
     booksNote: 'These are my books',
     about: {
