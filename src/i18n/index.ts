@@ -154,6 +154,7 @@ export const ui = {
       intro: 'Děkuji partnerům, kteří podpořili cestu a knihu Vladivostop.',
       description: 'Partneři, kteří podpořili cestu a knihu Vladivostop Kateřiny Mandulové.',
       link: 'Partneři',
+      teaser: 'Cestu a knihu Vladivostop podpořili.',
     },
     share: {
       title: 'Sdílet článek',
@@ -300,6 +301,7 @@ export const ui = {
       intro: 'Thank you to the partners who supported the Vladivostop journey and book.',
       description: 'Partners who supported Kateřina Mandulová’s Vladivostop journey and book.',
       link: 'Partners',
+      teaser: 'They supported the Vladivostop journey and book.',
     },
     share: {
       title: 'Share this article',

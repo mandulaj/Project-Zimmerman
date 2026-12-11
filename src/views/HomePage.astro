@@ -7,6 +7,7 @@ import StopGirl from '../components/StopGirl.astro';
 import EventList from '../components/EventList.astro';
 import { upcomingEvents } from '../data/events';
 import { BOOKS } from '../data/books';
+import { PARTNERS } from '../data/partners';
 import ArticleCard from '../components/ArticleCard.astro';
 import PhotoCarousel from '../components/PhotoCarousel.astro';
 import ContactForm from '../components/ContactForm.astro';
@@ -132,7 +133,15 @@ const cvLinks = (year: string) =>
               LinkedIn
             </a>
           </div>
-          <p class="partners-link"><a href={route(lang, 'partners')}>{s.partners.link} →</a></p>
+          <a class="partners-card" href={route(lang, 'partners')}>
+            <span class="partners-head mono">{s.partners.title} <span aria-hidden="true">→</span></span>
+            <span class="partners-logos">
+              {PARTNERS.map((p) => (
+                <span class="plogo"><Image src={p.logo} alt={p.name} height={96} /></span>
+              ))}
+            </span>
+            <span class="partners-text">{s.partners.teaser}</span>
+          </a>
         </aside>
       </div>
     </section>
@@ -214,7 +223,22 @@ const cvLinks = (year: string) =>
   .article-list { display: grid; gap: .9rem; margin: 0; padding: 0; }
   .books-section { position: relative; }
 
-  .partners-link { margin-top: 1.25rem; font-size: .95rem; }
+  /* partners: small card pinned to the bottom of the right column */
+  .elsewhere { align-self: stretch; display: flex; flex-direction: column; }
+  .partners-card {
+    margin-top: auto; display: grid; gap: .6rem; padding: 1rem 1.1rem; border-radius: var(--radius);
+    background: var(--card-bg); border: 1px solid var(--glass-border); color: var(--text); text-decoration: none;
+    transition: background .2s, transform .2s var(--ease), box-shadow .2s;
+  }
+  .elsewhere > .socials { margin-bottom: 1.5rem; }
+  .partners-card:hover { background: var(--card-hover); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .partners-head { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); display: flex; justify-content: space-between; }
+  .partners-card:hover .partners-head { color: var(--accent); }
+  .partners-logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .45rem; }
+  .plogo { display: grid; place-items: center; height: 3.6rem; padding: .4rem .5rem; background: #fff; border-radius: .6rem; box-shadow: inset 0 0 0 1px var(--divider); }
+  .plogo :global(img) { display: block; max-width: 100%; max-height: 2.8rem; width: auto; height: auto; filter: grayscale(1); opacity: .8; transition: filter .25s, opacity .25s; }
+  .partners-card:hover .plogo :global(img) { filter: none; opacity: 1; }
+  .partners-text { font-size: .85rem; color: var(--muted); }
   .contact-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
   @media (max-width: 800px) { .contact-grid { grid-template-columns: 1fr; } }
   .elsewhere p { color: var(--muted); }
