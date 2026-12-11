@@ -77,7 +77,7 @@ const cvLinks = (year: string) =>
           <p class="lead">{s.about.text}</p>
           <Image src={katka} alt={SITE.name} class="about-photo" widths={[480, 960]} sizes="(max-width: 800px) 100vw, 24rem" />
         </div>
-        <div>
+        <div class="cv-col">
           <h3 class="mono">{s.about.cvTitle}</h3>
           <ol class="cv glass-scroll" data-scroll-fade="y">
             {s.about.cv.map(([year, text]) => (
@@ -210,8 +210,12 @@ const cvLinks = (year: string) =>
     list-style: none; margin: 0; padding: .25rem .75rem .25rem 8px;
     /* the vertical line is a background so it scrolls with the list and the dots stay uncut */
     background: linear-gradient(var(--divider), var(--divider)) 7px 0 / 2px 100% no-repeat local;
-    max-height: 30rem; overflow-y: auto; overscroll-behavior-y: contain;
+    overflow-y: auto; overscroll-behavior-y: contain;
+    /* side by side: the CV takes exactly the height of the photo + text column and scrolls */
+    flex: 1 1 0; min-height: 0;
   }
+  .cv-col { display: flex; flex-direction: column; min-height: 0; }
+  @media (max-width: 800px) { .cv { flex: none; max-height: 30rem; } }
   .cv li { position: relative; display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .35rem 0 .35rem 1.1rem; }
   .cv li::before {
     content: ''; position: absolute; left: -5px; top: .85rem; width: 10px; height: 10px; border-radius: 50%;
