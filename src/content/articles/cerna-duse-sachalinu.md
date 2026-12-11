@@ -57,7 +57,7 @@ Další zádrhel představuje řeka Agnivo. Při přílivu je vody odhadem tak p
 
 Babo raď, kudy obejít mys Mosuja. Po břehu neprojdu ani při plném odlivu. Chtě nechtě se musím zase vydrápat zarostlou strží, chytám se stébla, prodírám se houštím a kopřivami. Ve vysoké trávě jsem vyplašila lišku. Kamenité pobřeží je zanesené řasami, a tak ťapkám po mořském seně, chvílemi po mořském hnoji. Při přílivu je moře temné a hrozivé a mě bude ještě dlouho hučet v uších. Při odlivu se pak uklidní a jde se o něco líp.
 
-![S rybáři na moři](../../assets/articles/sachalin/sach3.jpg)
+![Jak jsem se svezla s rybáři](../../assets/articles/sachalin/sach3.jpg)
 
 #### KREVETY K VODCE
 

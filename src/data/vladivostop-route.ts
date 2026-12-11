@@ -49,7 +49,7 @@ export const ROUTE: RouteCity[] = [
   },
   {
     name: { cs: 'Ulan-Ude', en: 'Ulan-Ude' }, x: 60.0, y: 89.3, label: 'left',
-    photo: ulanUde, caption: { cs: 'Datsan v Burjatské republice', en: 'A datsan in the Republic of Buryatia' }, from: 'stopem-do-vladivostoku',
+    photo: ulanUde, caption: { cs: 'Datsan Charijastka v Burjatské republice', en: 'Charijastka datsan in the Republic of Buryatia' }, from: 'stopem-do-vladivostoku',
   },
   { name: { cs: 'Petrovsk-Zabajkalskij', en: 'Petrovsk-Zabaykalsky' }, x: 63.7, y: 91.5, label: 'right' },
   { name: { cs: 'Čita', en: 'Chita' }, x: 67.6, y: 88.2, label: 'right' },
