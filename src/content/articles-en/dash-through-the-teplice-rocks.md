@@ -1,12 +1,13 @@
 ---
 title: "Dash through the Teplice Rocks"
-cover: ../../assets/articles/uprk-teplickymi-skalami/beh_skalami_2.jpg
+cover: ../../assets/articles/uprk-teplickymi-skalami/beh_skalami_3.jpg
+coverPosition: "50% 22%"
 date: 2021-09-22
 source:
   name: "Horolidi.cz"
   url: https://www.horolidi.cz/uprk-teplickymi-skalami/
 translationOf: uprk-teplickymi-skalami
-sourceHash: c23bbdc3c092de69f27a4804ceb1c154327cb56b51b4dc6fb4d34a3af3626e4f
+sourceHash: a6b590a0abb9192ccca4f6a6ed3138e9974acd03d46a04a33d010348a97b7604
 translatedBy: claude-opus-5-5
 ---
 Above the little knot of climbers at the start hangs a cloud of alcohol fumes from last night's party. Anyone who didn't make a night of it with the band on the playing field yesterday evening isn't properly prepared. I know full well that by the Polar Bear my throat will be parched, but that's still a long way off.

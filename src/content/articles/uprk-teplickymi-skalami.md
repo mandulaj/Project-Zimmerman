@@ -1,6 +1,7 @@
 ---
 title: "Úprk Teplickými skalami"
-cover: ../../assets/articles/uprk-teplickymi-skalami/beh_skalami_2.jpg
+cover: ../../assets/articles/uprk-teplickymi-skalami/beh_skalami_3.jpg
+coverPosition: "50% 22%"
 date: 2021-09-22
 source:
   name: "Horolidi.cz"
