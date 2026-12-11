@@ -31,7 +31,7 @@ export default defineConfig({
   },
   redirects: {
     // Old book page.
-    '/kniha': '/knizky#vladivostop',
+    '/kniha': '/knizky/vladivostop',
     // Old events page.
     '/akce.html': '/akce',
   },

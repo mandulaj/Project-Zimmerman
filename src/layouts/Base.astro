@@ -8,7 +8,7 @@ import CookieBanner from '../components/CookieBanner.astro';
 import { SITE } from '../lib/site';
 import { t, route, otherLang, type Lang } from '../i18n';
 import backdrop from '../assets/panorama_blur.jpg';
-import panorama from '../assets/panorama.jpg';
+import aboutPhoto from '../assets/katka.jpg';
 
 interface Props {
   lang: Lang;
@@ -24,8 +24,8 @@ interface Props {
 }
 
 const { lang, title, description, image, heroBrand = false, rss } = Astro.props;
-// Default share image (Facebook, messengers…): the panorama, cropped to 1200×630.
-const shareImage = image ?? (await getImage({ src: panorama, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
+// Default share image (Facebook, messengers…): the photo from "O mně", cropped to 1200×630.
+const shareImage = image ?? (await getImage({ src: aboutPhoto, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 const s = t(lang);
 const other = otherLang(lang);
 const alternate = Astro.props.alternate ?? route(other, 'home');

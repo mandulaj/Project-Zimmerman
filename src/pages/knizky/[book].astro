@@ -1,0 +1,10 @@
+---
+import BooksPage from '../../views/BooksPage.astro';
+import { BOOKS } from '../../data/books';
+
+export function getStaticPaths() {
+  return BOOKS.map((b) => ({ params: { book: b.id } }));
+}
+---
+
+<BooksPage lang="cs" focus={Astro.params.book} />

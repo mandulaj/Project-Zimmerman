@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Book3D from '../components/Book3D.astro';
 import VideoOverlay from '../components/VideoOverlay.astro';
@@ -9,8 +10,12 @@ import { t, route, otherLang, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
+  /** /knizky/<book>: open at that book, with its cover as the share image. */
+  focus?: string;
 }
-const { lang } = Astro.props;
+const { lang, focus } = Astro.props;
+const focused = BOOKS.find((b) => b.id === focus);
+const shareImage = focused ? (await getImage({ src: focused.cover, width: 1200, format: 'jpg' })).src : undefined;
 const s = t(lang);
 const cs = new Map((await getCsArticles()).map((a) => [a.id, a]));
 const tr = await getTranslations();
@@ -25,7 +30,22 @@ const related = (ids: string[]) =>
     .filter((x) => x !== undefined);
 ---
 
-<Base lang={lang} title={s.books.title} description={s.books.description} alternate={route(otherLang(lang), 'books')}>
+<Base
+  lang={lang}
+  title={focused ? focused.title : s.books.title}
+  description={focused ? focused.description[lang][0] : s.books.description}
+  image={shareImage}
+  alternate={focused ? route(otherLang(lang), 'books', focused.id) : route(otherLang(lang), 'books')}
+>
+  {focused && (
+    <script is:inline define:vars={{ id: focused.id }}>
+      // /knizky/<book> behaves like /knizky#<book>: jump to the book (and play its video)
+      if (!location.hash) {
+        history.replaceState(null, '', '#' + id);
+        addEventListener('DOMContentLoaded', () => document.getElementById(id)?.scrollIntoView());
+      }
+    </script>
+  )}
   <div class="wrap section">
     <a class="back glass" href={route(lang, 'home')}>← {s.home}</a>
     <h1 class="page-title th">{s.books.title}</h1>
