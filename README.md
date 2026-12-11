@@ -16,10 +16,20 @@ npm run translate  # translate new/changed articles to English with Claude (need
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`: `npm ci` → `astro check` → `astro build` → publish
-`dist/` to the `gh-pages` branch served by GitHub Pages (custom domain `mandulova.cz`). If the check or build
-fails, nothing is published and the live site stays as it was. Pull requests are build-tested without
-deploying.
+Every push to `main` runs `.github/workflows/deploy.yml` in two jobs: **Build** (`npm ci` → `astro check` →
+`astro build`) and **Deploy** (publish `dist/` to the `gh-pages` branch served by GitHub Pages, custom domain
+`mandulova.cz`). Deploy runs only after Build has succeeded, so a failed check or build publishes nothing and
+the live site stays as it was. Pull requests run Build only.
+
+Protection of `main` (repository rulesets):
+- no force-pushes and no deleting the branch – for everyone;
+- pull requests can be merged only when the **Build** check is green. Admins and collaborators with write
+  access may still commit directly (e.g. editing an article on github.com) – those commits are still built
+  before anything is deployed.
+
+Dependabot opens a monthly pull request (npm packages, GitHub Actions). Minor and patch updates merge
+automatically once Build is green (and are then deployed); major updates wait for a manual merge. TypeScript
+majors are ignored until `@astrojs/check` supports them.
 
 Editing content directly on github.com (new article, photos, gallery, events) is described in Czech in
 [NAVOD.md](NAVOD.md); a ready-to-copy article template is `src/content/articles/_sablona.md` (files starting
