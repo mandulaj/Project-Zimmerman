@@ -69,9 +69,8 @@ export const ui = {
         ['2017', 'Kyrgyzstán – expedice na Chan Tengri'],
         ['2018', 'Kyrgyzstán – expedice na Pik Lenin (7134 m)'],
         ['2019', 'Kyrgyzstán – pokus o výstup na Pik Pobědy (7439 m)'],
-        ['2020', 'Česko – Jizerská padesátka na dřevěných lyžích (Memoriál Peru 1970) a dvě zlaté medaile na mistrovství republiky v jízdě na historických lyžích'],
-        ['2021', 'Česko a Polsko – horské běhy: Úprk Teplickými skalami (3. místo) a polská strana Krkonoš'],
-        ['2022', 'Pákistán – expedice na osmitisícovku Broad Peak (8051 m) s Karolínou Grohovou, výstup do sedla v 7800 m'],
+        ['2020', 'Česko – Jizerská padesátka na dřevěných lyžích'],
+        ['2022', 'Pákistán – expedice na Broad Peak (8051 m)'],
       ] as [string, string][],
     },
     gallery: {
@@ -226,9 +225,8 @@ export const ui = {
         ['2017', 'Kyrgyzstan – expedition to Khan Tengri'],
         ['2018', 'Kyrgyzstan – expedition to Lenin Peak (7,134 m)'],
         ['2019', 'Kyrgyzstan – attempt on Victory Peak / Pik Pobedy (7,439 m)'],
-        ['2020', 'Czechia – the Jizerská 50 on wooden skis (Peru 1970 Memorial) and two gold medals at the national championship in historical skiing'],
-        ['2021', 'Czechia and Poland – mountain running: the Teplice Rocks race (3rd place) and the Polish side of the Krkonoše'],
-        ['2022', 'Pakistan – expedition to the 8,000er Broad Peak (8,051 m) with Karolína Grohová, reaching the saddle at 7,800 m'],
+        ['2020', 'Czechia – the Jizerská 50 on wooden skis'],
+        ['2022', 'Pakistan – expedition to Broad Peak (8,051 m)'],
       ] as [string, string][],
     },
     gallery: {
