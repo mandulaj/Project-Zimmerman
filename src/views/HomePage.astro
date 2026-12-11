@@ -79,7 +79,7 @@ const cvLinks = (year: string) =>
         </div>
         <div>
           <h3 class="mono">{s.about.cvTitle}</h3>
-          <ol class="cv">
+          <ol class="cv glass-scroll" data-scroll-fade="y">
             {s.about.cv.map(([year, text]) => (
               <li>
                 <span class="year mono">{year}</span>
@@ -206,10 +206,15 @@ const cvLinks = (year: string) =>
   .lead { font-size: 1.1rem; }
   .about-photo { border-radius: 1rem; box-shadow: var(--shadow); }
   .about h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-  .cv { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--divider); }
+  .cv {
+    list-style: none; margin: 0; padding: .25rem .75rem .25rem 8px;
+    /* the vertical line is a background so it scrolls with the list and the dots stay uncut */
+    background: linear-gradient(var(--divider), var(--divider)) 7px 0 / 2px 100% no-repeat local;
+    max-height: 30rem; overflow-y: auto; overscroll-behavior-y: contain;
+  }
   .cv li { position: relative; display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .35rem 0 .35rem 1.1rem; }
   .cv li::before {
-    content: ''; position: absolute; left: -6px; top: .85rem; width: 10px; height: 10px; border-radius: 50%;
+    content: ''; position: absolute; left: -5px; top: .85rem; width: 10px; height: 10px; border-radius: 50%;
     background: var(--accent); box-shadow: 0 0 0 3px var(--panel-bg);
   }
   .year { font-weight: 700; color: var(--accent); }

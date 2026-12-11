@@ -147,6 +147,7 @@ const isCurrent = (href: string) => !href.includes('#') && href !== home && (pat
     <CookieBanner lang={lang} />
 
     <script>
+      import '../scripts/scrollFade';
       const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
       const nav = document.getElementById('site-nav');
       toggle?.addEventListener('click', () => {

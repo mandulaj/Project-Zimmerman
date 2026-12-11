@@ -18,6 +18,8 @@
   --chip-hover: rgba(15, 27, 45, .16);
   --divider: rgba(15, 27, 45, .12);
   --glass-border: rgba(255, 255, 255, .55);
+  --scroll-thumb: rgba(15, 27, 45, .22);
+  --scroll-thumb-hover: rgba(15, 27, 45, .38);
   --shadow: 0 10px 28px rgba(15, 27, 45, .18);
   --radius: 1.25rem;
   --backdrop-opacity: .55;
@@ -42,6 +44,8 @@
   --chip-hover: rgba(220, 228, 240, .17);
   --divider: rgba(220, 228, 240, .12);
   --glass-border: rgba(220, 228, 240, .1);
+  --scroll-thumb: rgba(220, 228, 240, .22);
+  --scroll-thumb-hover: rgba(220, 228, 240, .4);
   --shadow: 0 10px 30px rgba(0, 0, 0, .45);
   --backdrop-opacity: .45;
   --backdrop-filter: none;
@@ -62,6 +66,8 @@
     --chip-hover: rgba(220, 228, 240, .17);
     --divider: rgba(220, 228, 240, .12);
     --glass-border: rgba(220, 228, 240, .1);
+    --scroll-thumb: rgba(220, 228, 240, .22);
+    --scroll-thumb-hover: rgba(220, 228, 240, .4);
     --shadow: 0 10px 30px rgba(0, 0, 0, .45);
     --backdrop-opacity: .45;
     --backdrop-filter: none;
@@ -248,3 +254,26 @@ button, input, textarea { font: inherit; color: inherit; }
   60% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent), transparent 70%), var(--shadow); }
 }
 @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+
+/* Thin glass scrollbar (CV, year timelines…) + soft fade where more content is hidden.
+   Elements with data-scroll-fade get .fade-start / .fade-end from src/scripts/scrollFade.ts. */
+.glass-scroll { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+.glass-scroll:hover { scrollbar-color: var(--scroll-thumb-hover) transparent; }
+.glass-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.glass-scroll::-webkit-scrollbar-track { background: transparent; }
+.glass-scroll::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb); border-radius: 999px; border: 1px solid var(--glass-border);
+}
+.glass-scroll::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+[data-scroll-fade='x'].fade-start { --fs: 2rem; }
+[data-scroll-fade='x'].fade-end { --fe: 2rem; }
+[data-scroll-fade='y'].fade-start { --fs: 2.5rem; }
+[data-scroll-fade='y'].fade-end { --fe: 2.5rem; }
+[data-scroll-fade='x'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fs, 0), #000 calc(100% - var(--fe, 0)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fs, 0), #000 calc(100% - var(--fe, 0)), transparent);
+}
+[data-scroll-fade='y'] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fs, 0), #000 calc(100% - var(--fe, 0)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fs, 0), #000 calc(100% - var(--fe, 0)), transparent);
+}

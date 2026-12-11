@@ -1,7 +1,9 @@
 /**
  * Client-side year selection for a <Timeline> rendered in button mode (no hrefFor).
- * Click = one year (click again = all), shift/ctrl/cmd-click = extend to a range,
- * drag from one dot to another = range (mouse and touch). 'undated' is single-select only.
+ * Click/tap = one year (click again = all), shift/ctrl/cmd-click = extend to a range.
+ * Mouse: drag from one dot to another = range. Touch: swiping scrolls the year strip;
+ * hold a dot for a moment, then slide = range. Dragging near an edge scrolls the strip.
+ * 'undated' is single-select only.
  * The selection is kept in the URL as ?year=… or ?from=…&to=….
  */
 export interface YearSel {
@@ -76,8 +78,27 @@ export function initYearTimeline(sel: YearSel, onChange: (sel: YearSel) => void)
 
   let dragFrom: string | undefined;
   let dragged = false;
+  const track = root?.querySelector<HTMLElement>('[data-timeline-track]');
   const yearAt = (x: number, y: number) =>
     (document.elementFromPoint(x, y)?.closest('[data-timeline] [data-year]') as HTMLElement | null)?.dataset.year;
+
+  // While selecting a range, keep the strip scrolling when the pointer is near its edge.
+  let edgeTimer: number | undefined;
+  let lastX = 0, lastY = 0;
+  const extendTo = (x: number, y: number) => {
+    lastX = x; lastY = y;
+    const yr = yearAt(x, y);
+    if (yr && yr !== 'undated' && dragFrom && (yr !== dragFrom || dragged)) {
+      dragged = true;
+      if (current.from !== dragFrom || current.to !== yr) select(dragFrom, yr);
+    }
+    if (!track) return;
+    const r = track.getBoundingClientRect();
+    const dir = x < r.left + 36 ? -1 : x > r.right - 36 ? 1 : 0;
+    clearInterval(edgeTimer);
+    if (dir) edgeTimer = window.setInterval(() => { track.scrollLeft += dir * 10; extendTo(lastX, lastY); }, 30);
+  };
+  const endDrag = () => { dragFrom = undefined; clearInterval(edgeTimer); root?.classList.remove('selecting'); };
 
   buttons.forEach((b) => {
     const year = b.dataset.year ?? '';
@@ -91,22 +112,52 @@ export function initYearTimeline(sel: YearSel, onChange: (sel: YearSel) => void)
       select(year);
     });
     if (!year || year === 'undated') return;
-    b.style.touchAction = 'none'; // a drag on a dot selects a range instead of scrolling the timeline
+    // Mouse / pen: press on a dot and drag.
     b.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
+      if (e.pointerType === 'touch' || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault(); // no text selection while dragging
       dragFrom = year;
       dragged = false;
     });
+    // Touch: a normal swipe scrolls the strip; hold still ~0.35 s first to start a range.
+    let hold: number | undefined;
+    let startX = 0, startY = 0;
+    b.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      startX = t.clientX; startY = t.clientY;
+      dragged = false;
+      clearTimeout(hold);
+      hold = window.setTimeout(() => {
+        dragFrom = year;
+        root?.classList.add('selecting');
+        navigator.vibrate?.(12);
+        select(year);
+      }, 350);
+    }, { passive: true });
+    b.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (!dragFrom) {
+        if (Math.hypot(t.clientX - startX, t.clientY - startY) > 8) clearTimeout(hold); // it's a scroll
+        return;
+      }
+      e.preventDefault(); // selecting: don't scroll the page or the strip
+      extendTo(t.clientX, t.clientY);
+    }, { passive: false });
+    const touchEnd = () => {
+      clearTimeout(hold);
+      if (dragFrom) { dragged = true; endDrag(); } // the long press already selected – skip the click
+    };
+    b.addEventListener('touchend', touchEnd);
+    b.addEventListener('touchcancel', touchEnd);
+    b.addEventListener('contextmenu', (e) => e.preventDefault()); // long press must not open a menu
   });
   document.addEventListener('pointermove', (e) => {
-    if (!dragFrom) return;
-    const y = yearAt(e.clientX, e.clientY);
-    if (!y || y === 'undated' || (y === dragFrom && !dragged)) return;
-    dragged = true;
-    select(dragFrom, y);
+    if (!dragFrom || e.pointerType === 'touch') return;
+    extendTo(e.clientX, e.clientY);
   });
-  document.addEventListener('pointerup', () => { dragFrom = undefined; });
-  document.addEventListener('pointercancel', () => { dragFrom = undefined; dragged = false; });
+  document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch') { clearInterval(edgeTimer); dragFrom = undefined; } });
+  document.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'touch') { endDrag(); dragged = false; } });
+  track?.addEventListener('scroll', paint, { passive: true });
   window.addEventListener('resize', paint);
 
   return { refresh };
