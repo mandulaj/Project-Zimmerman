@@ -174,7 +174,7 @@ export const ui = {
       decline: 'Nepřijímám',
       settings: 'Cookies',
     },
-    lightbox: { label: 'Fotografie', prev: 'Předchozí', next: 'Další', close: 'Zavřít', fromArticle: 'Z článku' },
+    lightbox: { label: 'Fotografie', prev: 'Předchozí', next: 'Další', close: 'Zavřít', fromArticle: 'Z článku', copyLink: 'Kopírovat odkaz na fotku', copied: 'Odkaz zkopírován' },
     notFound: {
       title: 'Stránka nenalezena',
       heading: 'Tady nic není',
@@ -326,7 +326,7 @@ export const ui = {
       decline: 'Decline',
       settings: 'Cookies',
     },
-    lightbox: { label: 'Photo', prev: 'Previous', next: 'Next', close: 'Close', fromArticle: 'From the article' },
+    lightbox: { label: 'Photo', prev: 'Previous', next: 'Next', close: 'Close', fromArticle: 'From the article', copyLink: 'Copy link to this photo', copied: 'Link copied' },
     notFound: {
       title: 'Page not found',
       heading: 'Nothing here',

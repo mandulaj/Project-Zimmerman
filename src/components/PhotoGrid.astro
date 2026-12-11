@@ -14,6 +14,11 @@ interface Props {
 
 const { photos, lang = 'cs' } = Astro.props;
 const fromArticle = t(lang).gallery.fromArticle;
+/** Stable, readable id for permalinks: /galerie#zapisky-z-bivaku-bivakovani-2 */
+const photoId = (file: string) =>
+  file.replace(/^.*\/assets\/(articles|gallery)\//, '').replace(/\.[a-z]+$/i, '')
+    .normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const albumId = (href: string) => href.replace(/\/$/, '').split('/').pop()!;
 const withFull = await Promise.all(
   photos.map(async (p) => ({
     ...p,
@@ -40,7 +45,7 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
     if (single) {
       const p = single;
       return (
-        <a class="photo-tile" href={p.full} data-year={String(p.year)} data-source={p.article ? 'article' : 'gallery'} data-caption={p.caption ?? p.title} data-date={String(p.year)} data-article-href={p.article?.href} data-article-title={p.article?.title}>
+        <a class="photo-tile" href={p.full} data-photo-id={photoId(p.file)} data-year={String(p.year)} data-source={p.article ? 'article' : 'gallery'} data-caption={p.caption ?? p.title} data-date={String(p.year)} data-article-href={p.article?.href} data-article-title={p.article?.title}>
           <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" style={p.position ? `object-position: ${p.position}` : undefined} />
           {p.article && <span class="src-tag">{fromArticle}</span>}
           <span class="caption"><span>{p.title}</span><span>{p.year}</span></span>
@@ -50,11 +55,12 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
     const album = e as Item[];
     const first = album[0];
     return (
-      <div class="album" data-lightbox="a" data-year={String(first.year)} data-source="article">
+      <div class="album" data-lightbox="a" data-year={String(first.year)} data-source="article" data-album-id={albumId(first.article!.href)}>
         {album.map((p, i) => (
           <a
             class:list={['photo-tile', { extra: i > 0 }]}
             href={p.full}
+            data-photo-id={photoId(p.file)}
             data-caption={p.caption ?? p.title}
             data-date={String(p.year)}
             data-article-href={p.article?.href}

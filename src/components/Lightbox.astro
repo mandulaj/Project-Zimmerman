@@ -30,6 +30,11 @@ const s = t(Astro.props.lang).lightbox;
   </template>
   <button class="lb-btn lb-prev" type="button" aria-label={s.prev}>‹</button>
   <button class="lb-btn lb-next" type="button" aria-label={s.next}>›</button>
+  <button class="lb-btn lb-link" type="button" aria-label={s.copyLink} title={s.copyLink} data-copied={s.copied}>
+    <svg class="i-link" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+    <svg class="i-ok" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </button>
+  <span class="lb-toast" role="status"></span>
   <button class="lb-btn lb-close" type="button" aria-label={s.close}>×</button>
   <span class="lb-count"></span>
 </dialog>
@@ -105,9 +110,21 @@ const s = t(Astro.props.lang).lightbox;
         setTimeout(done, ms + 80);
       });
 
+    // Permalink: photos with data-photo-id put their id in the address (#id) while open.
+    const linkBtn = dialog.querySelector<HTMLButtonElement>('.lb-link')!;
+    const toast = dialog.querySelector<HTMLElement>('.lb-toast')!;
+    const currentId = () => items[index]?.dataset.photoId;
+    const setHash = (id?: string) => {
+      const url = location.pathname + location.search + (id ? `#${id}` : '');
+      if (url !== location.pathname + location.search + location.hash) history.replaceState(null, '', url);
+    };
+
     const updateCount = () => {
       count.textContent = items.length > 1 ? `${index + 1} / ${items.length}` : '';
       dialog.classList.toggle('single', items.length < 2);
+      const id = currentId();
+      dialog.classList.toggle('no-link', !id);
+      if (id) setHash(id);
     };
 
     /** Show item i immediately (opening the viewer). */
@@ -291,7 +308,42 @@ const s = t(Astro.props.lang).lightbox;
       if (e.key === 'ArrowLeft') step('prev');
       if (e.key === 'ArrowRight') step('next');
     });
-    dialog.addEventListener('close', () => { stage.replaceChildren(); top = peer = null; busy = false; });
+    dialog.addEventListener('close', () => {
+      if (currentId()) setHash();
+      stage.replaceChildren(); top = peer = null; busy = false;
+    });
+
+    linkBtn.addEventListener('click', async () => {
+      const id = currentId();
+      if (!id) return;
+      const url = `${location.origin}${location.pathname}${location.search}#${id}`;
+      try { await navigator.clipboard.writeText(url); } catch {
+        const ta = Object.assign(document.createElement('textarea'), { value: url });
+        dialog.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      linkBtn.classList.add('done');
+      toast.textContent = linkBtn.dataset.copied ?? '';
+      toast.classList.add('on');
+      setTimeout(() => { linkBtn.classList.remove('done'); toast.classList.remove('on'); }, 1800);
+    });
+
+    // Opening a permalink: #<photo id> opens that photo, #<article id> opens that article's album.
+    const openFromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!id) return;
+      const target =
+        document.querySelector<HTMLElement>(`[data-photo-id="${CSS.escape(id)}"]`) ??
+        document.querySelector<HTMLElement>(`[data-album-id="${CSS.escape(id)}"] [data-photo-id]`);
+      const group = target?.closest<HTMLElement>('[data-lightbox]');
+      if (!target || !group) return;
+      items = [...group.querySelectorAll<HTMLElement>(group.dataset.lightbox || 'img')].filter(
+        (el) => el.closest('[data-lightbox]') === group,
+      );
+      show(Math.max(0, items.indexOf(target)));
+      if (!dialog.open) dialog.showModal();
+    };
+    openFromHash();
+    addEventListener('hashchange', openFromHash);
   }
 </script>
 
@@ -343,6 +395,17 @@ const s = t(Astro.props.lang).lightbox;
   .lb-prev { left: 1rem; top: 50%; translate: 0 -50%; }
   .lb-next { right: 1rem; top: 50%; translate: 0 -50%; }
   .lb-close { right: 1rem; top: 1rem; }
+  .lb-link { right: 4.75rem; top: 1rem; }
+  .lb-link .i-ok, .lb-link.done .i-link { display: none; }
+  .lb-link.done .i-ok { display: block; }
+  .lb-link.done { background: #1f8a4c; }
+  .no-link .lb-link { display: none; }
+  .lb-toast {
+    position: fixed; z-index: 10; right: 1rem; top: 4.6rem; padding: .35rem .75rem; border-radius: 999px;
+    background: rgba(0, 0, 0, .6); color: #fff; font-family: var(--mono); font-size: .8rem;
+    opacity: 0; transform: translateY(-.3rem); transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .lb-toast.on { opacity: 1; transform: none; }
   .single .lb-prev, .single .lb-next { display: none; }
   .lb-count { position: fixed; z-index: 10; left: 1rem; top: 1.4rem; color: rgba(255, 255, 255, .75); font-family: var(--mono); font-size: .85rem; }
   @keyframes lb-in { from { opacity: 0; } }

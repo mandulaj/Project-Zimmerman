@@ -80,8 +80,9 @@ const alternate = year ? route(otherLang(lang), 'gallery', year) : route(otherLa
     const url = new URL(page.dataset.base!, location.origin);
     yearSelToUrl(url, state);
     if (state.source) url.searchParams.set('zdroj', state.source);
+    url.hash = location.hash;
     srcBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sourceFilter ?? '') === state.source)));
-    if (url.pathname + url.search !== location.pathname.replace(/\/$/, '') + location.search) {
+    if (url.pathname + url.search + url.hash !== location.pathname.replace(/\/$/, '') + location.search + location.hash) {
       history.replaceState(null, '', url);
     }
   };
