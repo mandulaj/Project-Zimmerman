@@ -1,6 +1,6 @@
 ---
 title: "Kája Grohová a Katka Mandulová o expedici na Broad Peak"
-cover: ../../assets/articles/media/youtube-B-t3X7sPasQ.jpg
+cover: ../../assets/articles/media/nahoru-tv-broad-peak-2022.jpg
 date: 2022-08-15
 tags: [rozhovor, video]
 youtube: B-t3X7sPasQ

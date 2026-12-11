@@ -1,6 +1,6 @@
 ---
 title: "Horalka a cestovatelka Katka Mandulová"
-cover: ../../assets/articles/media/youtube-W7XYwPlA0SE.jpg
+cover: ../../assets/articles/media/nahoru-tv-rozhovor-2022.jpg
 date: 2022-06-05
 tags: [rozhovor, video]
 youtube: W7XYwPlA0SE
