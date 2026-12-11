@@ -4,7 +4,7 @@ cover: ../../assets/articles/vychod/vychod1.jpg
 year: 2009
 order: 3
 translationOf: stopem-na-dalny-vychod
-sourceHash: b77f1348445e734109e568db03de023128075da1a7c8bad718c68611e46fe078
+sourceHash: 2a01ec7d53a609ae9f41e09f2ffa7cabc9695de54b3f370ef24305ff9389690e
 translatedBy: claude-opus-5-5
 ---
 
@@ -18,7 +18,7 @@ Beyond a scowling Moscow the road east is finally open. I jump into the first lo
 
 ![](../../assets/articles/vychod/vychod2.jpg)
 
-####GIRAFFES IN SIBERIA
+#### GIRAFFES IN SIBERIA
 Beyond the Urals, Siberia begins at last. I hitch non-stop; we pass through tiny villages of gingerbread cottages, all leaning slightly to one side. Most of the houses are oddly unfinished, as if they were leaving it for a tomorrow that will never come. Before Novosibirsk, Sasha and Andrei, lorry drivers from Barnaul, stop for me. They are quite goggle-eyed at the sight of me and, just in case, advise me how to hunt a bear without a gun. Before they drop me off, they sing me a chastushka, remember "dyadya" Stalin – Uncle Stalin – and wish me "schastlivogo puti", a happy journey. And once again, in the dead of night, I shuffle about at the roadside, lying in wait for someone to take me a little further. In desperation I accept a lift into the centre of Novosibirsk and cross the bridge over the River Ob while it is still dark.
 
 Precious little is left of the historic centre. Just a tiny chapel with a golden roof in the middle of a concrete crossroads. From the colossal statue of Lenin, accompanied by three Red Army soldiers and two builders of socialism, I can tell I am in the very heart of the city. The detour to Novosibirsk was 1,200 kilometres long, but by Krasnoyarsk I have set my course due east again. The people of this large city on the Yenisei are proud above all of the giraffes in the local zoo, poor things, which freeze here nine months of the year, but also of the Stolby, striking rock formations not far from the centre, not unlike those at Adršpach. Only they are not sandstone but syenite. When Seryozha, a "stolbist" in a sailor's cap, shins up a chimney to the top of a rock without protection, performs a leap across the gap, then lets himself down through a crack in three somersaults and drops a curtsey, my jaw drops.
@@ -27,7 +27,7 @@ Precious little is left of the historic centre. Just a tiny chapel with a golden
 
 From talking to people it is clear to me that they are not exactly doing well here. How is it possible, they ask me – they ought all to have been dressed in gold long ago. But Siberia's riches vanish who knows where. Ordinary people work for kopecks and scrape by from one day to the next. The factories no longer make anything; the fields have long lain fallow. But who could be surprised that they closed the black-and-white television works when the whole world has long been watching colour? Who could be surprised, when they sow more grain here than they harvest?
 
-####LENIN INSTEAD OF A TEMPLE
+#### LENIN INSTEAD OF A TEMPLE
 I write "Baikal" on my sign – that is still further than from Prague to Paris, and part of the way is a dirt track. After a day and a night in a Zhiguli I sit about in the central market in Irkutsk. On offer are Chinese cucumbers, Chinese tomatoes, Chinese crockery, Chinese clothes. In my view the original inhabitants stand no chance against the newcomers. I leave the city and head further east. I am brought to Ulan-Ude by none other than the Minister of Agriculture of the Republic of Buryatia, who has spent the previous two days hosting me royally at his dacha on Lake Baikal. The Buryats are Buddhists, so I expected temples and shrines in the city. Instead, the inhabitants pride themselves on an enormous head of Lenin, said to be the largest in the world. For the holy site of the Ivolginsky Datsan you have to look some way outside the city. Here they keep the body of the Khambo Lama Itigelov, who left this world in a trance; his soul, they say, went straight to nirvana and his body stayed on Earth in the lotus position. The Dalai Lama, however, has long since stopped coming to Russia, so as not to disturb its good relations with China.
 
 ![](../../assets/articles/vychod/vychod8.jpg)
@@ -38,17 +38,17 @@ Standing outside the city of Chita by the kilometre-zero marker, trying to hitch
 
 I doze while the driver bravely weaves between the potholes of a dusty road that the water has washed out over the summer. Here and there work is being done on the road, and in places there is even tarmac. But corruption in Russia is magnificent, and the roads are a veritable Klondike. The Russians may know how to fly into space, but they have yet to learn how to build decent roads. I get out at noon the next day; there are still an endless 1,414 kilometres to Khabarovsk. Dedushka Nikolai and babushka Natasha from Tynda give me a lift. Their cat can hardly bear the jolting and miaows dreadfully. I'd miaow too, if I could. Before we part, the old couple share a piece of smoked sausage with me, which I eat only with the greatest self-denial. It is getting dark and I would rather not think about where I am, and I keep hitching.
 
-![](../../assets/articles/vychod/vychod5.jpg)
+![A lift on a carnival float, Sakhalin](../../assets/articles/vychod/vychod5.jpg)
 
 In Birobidzhan, where Stalin moved the Jews from all over Russia, there is not much to see. Anyone who could has left for Israel or anywhere else – they were hardly going to stay here planting *kartoshka*, potatoes. What remains are a few signs in Yiddish and one synagogue, closed, alas. Today it is mainly Muslims who live here. They ask me what devil sent me here, and I accept an invitation to a small Tatar village by the road. Muslims may not let any woman other than their wife into the house, so I pitch my tent on the bank of a swollen stream. A delegation of my hosts brings me a piece of meat with mashed potato on a plate. The second time they come with a rifle from the Second World War, with which they fought the Japanese here. They fire a few shots into the air so that no bear will come for me. The smell of the cartridges should put it off. This reassures me so much that I don't sleep a wink all night.
 
-####TO THE END OF THE WORLD
+#### TO THE END OF THE WORLD
 I pass through Khabarovsk and Komsomolsk with their grandiose monuments to youth. People shake their heads in disbelief, wondering where a tourist has sprung from in such a hole. Someone gives me a cucumber as a token of international friendship. But so as not to stop halfway, I hitch all the way to the last port from which ships sail to Sakhalin, the port of Vanino. A dusty road leads to the very end of the world, three hundred and fifty kilometres through dense forest to the sea. Halfway along, a pub suddenly appears, and next to it sits a bear licking up slops. Nobody here minds.
 
-![](../../assets/articles/vychod/vychod6.jpg)
+![Friends from the ride to Novosibirsk](../../assets/articles/vychod/vychod6.jpg)
 
 I spend the last leg of the journey with a sailor from Vladivostok, the globetrotter Nikolai. He drops me on the embankment by the Golden Horn Bay. You can go no further; beyond lies only the Pacific Ocean. Vladivostok bears a strong resemblance to San Francisco, and once they finish the enormous red bridge to Russky Island it will look even more like it. Sailing ships of the Russian fleet lie at anchor in the harbour, sailors and women of easy virtue promenade along Okeansky Prospekt, and the little shops sell fine tobacco from every corner of the world. A host of islets and reefs peek out of the sea, as if nature could not decide whether dry land or ocean was better. I ride out to Putyatin Island in a rusty little boat for 10 roubles with a likeable captain.
 
 In the village of Slavyanka, not far from the North Korean border, an old woman with a stately bun begs me for an autograph when she learns I am hitchhiking across the whole of Russia. There is no need to idealise everyday life here too much; at times it strikes me as a mafia cesspit. On my last day I get a lift to a beach like none I have ever seen. The driver promises me it looks like Switzerland there. I point out that they have no sea there, but in the end I have to admit he is right. They are going to build a presidential villa here, it is so beautiful. But tomorrow my visa expires, so I hurry to the Chinese border. As a souvenir I am taking a birch log. I don't want to leave in the slightest. I feel as if I were being driven out of paradise.
 
-![](../../assets/articles/vychod/vychod7.jpg)
+![A fisherman in the village of Veni, Sakhalin](../../assets/articles/vychod/vychod7.jpg)
