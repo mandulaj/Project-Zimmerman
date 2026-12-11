@@ -46,7 +46,7 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
       const p = single;
       return (
         <a class="photo-tile" href={p.full} data-photo-id={photoId(p.file)} data-year={String(p.year)} data-source={p.article ? 'article' : 'gallery'} data-caption={p.caption ?? p.title} data-date={String(p.year)} data-article-href={p.article?.href} data-article-title={p.article?.title}>
-          <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" style={p.position ? `object-position: ${p.position}` : undefined} />
+          <Image src={p.image} alt={`${p.title} (${p.year})`} widths={[480, 960]} sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 24rem" style={p.position ? `object-position: ${p.position}` : undefined} />
           {p.article && <span class="src-tag">{fromArticle}</span>}
           <span class="caption"><span>{p.title}</span><span>{p.year}</span></span>
         </a>
@@ -70,7 +70,7 @@ const one = (e: Item | Item[]): Item | undefined => (Array.isArray(e) ? (e.lengt
           >
             {i === 0 && (
               <>
-                <Image src={first.image} alt={`${first.title} (${first.year})`} widths={[360, 720]} sizes="(max-width: 600px) 100vw, 22rem" style={first.position ? `object-position: ${first.position}` : undefined} />
+                <Image src={first.image} alt={`${first.title} (${first.year})`} widths={[480, 960]} sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 24rem" style={first.position ? `object-position: ${first.position}` : undefined} />
                 <span class="src-tag">{fromArticle}</span>
                 <span class="badge count" aria-label={`${album.length}`}>
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 15V5a2 2 0 0 1 2-2h10"/></svg>

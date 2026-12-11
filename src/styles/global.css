@@ -195,7 +195,8 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- Grids shared by home + gallery ---------- */
 .photo-grid {
   display: grid; gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  /* at most 3 columns (each at least a third of the width), fewer on narrow screens */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, calc((100% - 2rem) / 3))), 1fr));
 }
 .photo-tile {
   position: relative; display: block; overflow: hidden; border-radius: .9rem;
