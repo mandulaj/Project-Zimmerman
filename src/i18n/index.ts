@@ -147,6 +147,13 @@ export const ui = {
       details: 'Více informací ↗',
       description: 'Chystané přednášky, křty a akce Kateřiny Mandulové.',
     },
+    share: {
+      title: 'Sdílet článek',
+      native: 'Sdílet…',
+      copy: 'Kopírovat odkaz',
+      copied: 'Zkopírováno!',
+      email: 'E-mail',
+    },
     cookies: {
       text: 'Smím měřit návštěvnost webu (Google Analytics)? Pomůže mi to vědět, co čtete.',
       accept: 'Přijmout',
@@ -278,6 +285,13 @@ export const ui = {
       more: 'All events →',
       details: 'More information ↗',
       description: 'Upcoming talks, book launches and events with Kateřina Mandulová.',
+    },
+    share: {
+      title: 'Share this article',
+      native: 'Share…',
+      copy: 'Copy link',
+      copied: 'Copied!',
+      email: 'Email',
     },
     cookies: {
       text: 'May I measure visits to this site (Google Analytics)? It helps me know what you read.',

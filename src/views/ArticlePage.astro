@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import EchoThread from '../components/EchoThread.astro';
+import ShareButtons from '../components/ShareButtons.astro';
 import { accentFor, articleWhen, coverPath, excerptOf, readingMinutes, sourceId, type AnyArticle } from '../lib/articles';
 import { t, route, type Lang } from '../i18n';
 
@@ -63,6 +64,7 @@ const showCover = Boolean(cover && coverFile && !(article.body ?? '').includes(c
         {showCover && cover && <Image src={cover} alt={title} class="cover" width={Math.min(cover.width, 1440)} />}
         <Content />
       </div>
+      <ShareButtons url={new URL(Astro.url.pathname, Astro.site).href} title={title} lang={lang} />
     </article>
 
     <section id="comments" class="panel glass comments" aria-labelledby="comments-title">
