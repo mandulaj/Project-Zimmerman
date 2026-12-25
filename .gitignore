@@ -12,3 +12,4 @@ dist
 # OS / editor noise
 *.log
 .DS_Store
+komix.pdf

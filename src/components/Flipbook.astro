@@ -1,0 +1,263 @@
+---
+/**
+ * A book to leaf through: square pages turned with a realistic paper curl (page-flip / StPageFlip).
+ * Side buttons, ←/→ keys, clicking or dragging a page corner and swiping on touch screens.
+ * The library and the pages load only when the book scrolls near the viewport.
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  /** First = front cover, last = back cover. */
+  pages: ImageMetadata[];
+  title: string;
+  lang: Lang;
+}
+
+const { pages, title, lang } = Astro.props;
+const s = t(lang).books.flip;
+const imgs = await Promise.all(
+  pages.map(async (p) => {
+    const [sm, lg] = await Promise.all([
+      getImage({ src: p, width: 700, format: 'webp' }),
+      getImage({ src: p, width: 1300, format: 'webp' }),
+    ]);
+    return { src: sm.src, srcset: `${sm.src} 700w, ${lg.src} 1300w` };
+  }),
+);
+const last = imgs.length - 1;
+---
+
+<div class="flipbook" data-flipbook tabindex="0" role="region" aria-roledescription="flipbook" aria-label={s.label(title)}>
+  <button class="nav prev" type="button" data-prev aria-label={s.prev} disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <div class="stage">
+    <div class="shadow" data-shadow aria-hidden="true"></div>
+    <div class="book" data-book>
+      {imgs.map((im, i) => (
+        <div class={`page${i === 0 || i === last ? ' board' : ''}`} data-density={i === 0 || i === last ? 'hard' : 'soft'}>
+          <img
+            src={im.src}
+            srcset={im.srcset}
+            sizes="(max-width: 700px) 92vw, 520px"
+            width="700"
+            height="700"
+            alt={`${s.page} ${i + 1}`}
+            loading={i < 3 ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable="false"
+          />
+        </div>
+      ))}
+    </div>
+  </div>
+  <button class="nav next" type="button" data-next aria-label={s.next}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+  <p class="status mono">
+    <span class="counter" data-counter aria-live="polite">1 / {imgs.length}</span>
+    <span class="hint">{s.hint}</span>
+  </p>
+</div>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  async function init(root: HTMLElement) {
+    const { PageFlip } = await import('page-flip/dist/js/page-flip.module.js');
+    const bookEl = root.querySelector<HTMLElement>('[data-book]')!;
+    const pages = [...bookEl.querySelectorAll<HTMLElement>('.page')];
+    const imgs = pages.map((p) => p.querySelector('img')!);
+    const counter = root.querySelector<HTMLElement>('[data-counter]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const n = pages.length;
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    const shadow = root.querySelector<HTMLElement>('[data-shadow]')!;
+
+    const flip = new PageFlip(bookEl, {
+      width: 520,
+      height: 520,
+      size: 'stretch',
+      minWidth: 220,
+      maxWidth: 560,
+      minHeight: 220,
+      maxHeight: 560,
+      showCover: true,
+      usePortrait: true,
+      mobileScrollSupport: true,
+      drawShadow: true,
+      maxShadowOpacity: 0.55,
+      flippingTime: reduced ? 250 : 900,
+      showPageCorners: !reduced,
+      swipeDistance: 20,
+    });
+
+    const update = () => {
+      const i = flip.getCurrentPageIndex();
+      const portrait = flip.getOrientation() === 'portrait';
+      // In the two-page view the cover and the back stand alone, the rest come in spreads.
+      const pair = !portrait && i > 0 && i < n - 1;
+      counter.textContent = pair ? `${i + 1}–${i + 2} / ${n}` : `${i + 1} / ${n}`;
+      prev.disabled = i <= 0;
+      next.disabled = i >= n - (pair ? 2 : 1);
+      root.dataset.orientation = portrait ? 'portrait' : 'landscape';
+      root.dataset.at = i === 0 ? 'start' : i >= n - 1 ? 'end' : 'middle';
+      // fetch the next few pages before they are turned to
+      for (let k = Math.max(0, i - 2); k < Math.min(n, i + 6); k++) imgs[k].loading = 'eager';
+    };
+
+    // Shadow under the book: follows what is actually lying on the table – the cover or the
+    // back alone, or a whole spread (also while a page is being turned).
+    let turning = false;
+    const placeShadow = () => {
+      const block = root.querySelector<HTMLElement>('.stf__block');
+      if (!block) return;
+      const r = flip.getBoundsRect();
+      const i = flip.getCurrentPageIndex();
+      const off = block.getBoundingClientRect();
+      const base = stage.getBoundingClientRect();
+      let x = r.left, w = r.width;
+      if (flip.getOrientation() === 'portrait') { x = r.left + r.pageWidth; w = r.pageWidth; }
+      else if (!turning && i === 0) { x = r.left + r.pageWidth; w = r.pageWidth; }
+      else if (!turning && i >= n - 1) { w = r.pageWidth; }
+      shadow.style.left = `${off.left - base.left + x}px`;
+      shadow.style.top = `${off.top - base.top + r.top}px`;
+      shadow.style.width = `${w}px`;
+      shadow.style.height = `${r.height}px`;
+    };
+
+    flip.on('init', () => { update(); placeShadow(); });
+    flip.on('flip', () => { update(); placeShadow(); });
+    flip.on('changeOrientation', () => { update(); placeShadow(); });
+    flip.on('update', placeShadow);
+    flip.on('changeState', (e) => {
+      const was = turning;
+      turning = e.data !== 'read' && e.data !== 'fold_corner';
+      if (turning !== was) placeShadow();
+    });
+    new ResizeObserver(placeShadow).observe(stage);
+    flip.loadFromHTML(pages);
+    root.classList.add('ready');
+    update();
+
+    prev.addEventListener('click', () => flip.flipPrev('bottom'));
+    next.addEventListener('click', () => flip.flipNext('bottom'));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') flip.flipPrev('bottom');
+      else if (e.key === 'ArrowRight') flip.flipNext('bottom');
+      else return;
+      e.preventDefault();
+    });
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-flipbook]')) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        init(root);
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe(root);
+  }
+</script>
+
+<style>
+  .flipbook {
+    --paper: #fbf8f0;
+    --paper-edge: #e8e1d0;
+    --board: #2b2a28;
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'prev stage next' '. status .';
+    align-items: center;
+    gap: .75rem 1rem;
+    outline: none;
+  }
+  .flipbook:focus-visible .stage { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+  .stage { grid-area: stage; min-width: 0; padding: .75rem 0 1.25rem; position: relative; }
+  .book { position: relative; z-index: 1; }
+  .shadow {
+    position: absolute; z-index: 0; pointer-events: none; opacity: 0;
+    border-radius: 2px;
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, .14),
+      0 10px 22px -4px rgba(0, 0, 0, .22),
+      0 28px 48px -14px rgba(0, 0, 0, .3);
+    transition: left .45s var(--ease), width .45s var(--ease), opacity .3s;
+  }
+  .ready .shadow { opacity: 1; }
+  .book { margin: 0 auto; max-width: 1120px; }
+
+  /* Before the library takes over: show just the cover, where it will sit (right half). */
+  .flipbook:not(.ready) .book { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 2 / 1; }
+  .flipbook:not(.ready) .page { display: none; position: relative; }
+  .flipbook:not(.ready) .page:first-child { display: block; grid-column: 2; }
+
+  /* Paper */
+  .page {
+    background-color: var(--paper);
+    /* faint fibres: fractal noise multiplied into the page */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    overflow: hidden;
+    user-select: none;
+  }
+  .page img {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    mix-blend-mode: multiply; /* the ink sits in the paper, the scan's white disappears */
+    pointer-events: none;
+  }
+  /* shading towards the spine, and a thin stack of page edges on the outer side */
+  .page::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .page:global(.--left)::after {
+    background:
+      linear-gradient(to left, rgba(0, 0, 0, .2), rgba(0, 0, 0, .06) 4%, transparent 12%),
+      linear-gradient(to right, var(--paper-edge), transparent 1.2%);
+  }
+  .page:global(.--right)::after {
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, .2), rgba(0, 0, 0, .06) 4%, transparent 12%),
+      linear-gradient(to left, var(--paper-edge), transparent 1.2%);
+  }
+  /* Hard covers: the drawing on a board with a dark edge */
+  .ready .book .page.board { box-shadow: inset 0 0 0 4px var(--board), inset 0 0 18px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .2); }
+  .page.board::after {
+    background: linear-gradient(115deg, rgba(255, 255, 255, .22), transparent 40%, rgba(0, 0, 0, .06));
+  }
+  .ready .book :global(.stf__item) { box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+
+  /* Controls */
+  .nav {
+    width: 3rem; height: 3rem; border-radius: 50%;
+    display: grid; place-items: center; padding: 0; cursor: pointer;
+    color: var(--accent); background: var(--card-bg); border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+    transition: background .2s, transform .2s var(--ease), opacity .2s;
+  }
+  .nav svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .nav:hover:not(:disabled) { background: var(--card-hover); transform: scale(1.06); }
+  .nav:active:not(:disabled) { transform: scale(.96); }
+  .nav:disabled { opacity: .3; cursor: default; box-shadow: none; }
+  .nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .prev { grid-area: prev; }
+  .next { grid-area: next; }
+  .status {
+    grid-area: status; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem;
+    font-size: .8rem; color: var(--muted); text-align: center;
+  }
+  .counter { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 700px) {
+    .flipbook { grid-template-columns: auto 1fr auto; grid-template-areas: 'stage stage stage' 'prev status next'; gap: .5rem; }
+    .stage { padding-bottom: .5rem; }
+    .flipbook:not(.ready) .book { grid-template-columns: 1fr; aspect-ratio: 1; }
+    .flipbook:not(.ready) .page:first-child { grid-column: 1; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nav, .shadow { transition: none; } }
+</style>

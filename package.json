@@ -22,6 +22,7 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.5.0",
+    "page-flip": "^2.0.7",
     "sharp": "^0.35.6"
   },
   "devDependencies": {

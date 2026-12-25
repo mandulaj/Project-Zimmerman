@@ -33,7 +33,7 @@ export async function GET({ site }: APIContext) {
     '',
     '## Books',
     '',
-    ...BOOKS.map((b) => `- [${b.title} (${b.year})](${abs(route('en', 'books', b.id))}): ${b.subtitle.en}. ISBN ${b.isbn}.`),
+    ...BOOKS.map((b) => `- [${b.title} (${b.year})](${abs(route('en', 'books', b.id))}): ${b.subtitle.en}.${b.isbn ? ` ISBN ${b.isbn}.` : ''}`),
   ];
   for (const [lang, heading] of [['en', 'Articles (English)'], ['cs', 'Články (česky)']] as const) {
     const items = (await getListedArticles(lang)).filter((i) => i.lang === lang);

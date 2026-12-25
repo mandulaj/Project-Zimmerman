@@ -1,7 +1,7 @@
 ---
 /** Home-page shelf: the books as 3D models linking to the books page. */
 import Book3D from './Book3D.astro';
-import { BOOKS } from '../data/books';
+import { BOOKS, type Book } from '../data/books';
 import { t, route, type Lang } from '../i18n';
 import arrow from '../assets/arrow.svg';
 
@@ -10,16 +10,18 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = t(lang);
+const isSquare = (b: Book) => b.cover.height / b.cover.width < 1.15;
 ---
 
-<div class="shelf">
+<div class="shelf" style={`--n: ${BOOKS.length}`}>
   <p class="note" aria-hidden="true">
     <span>{s.booksNote}</span>
     <span class="arrow" style={`--arrow: url(${arrow.src})`}></span>
   </p>
   {BOOKS.map((b) => (
-    <a class="book" href={route(lang, 'books', b.id)} data-video-trigger={b.video ? '' : undefined}>
-      <Book3D book={b} height="18rem" label={s.books.cover(b.title)} />
+    <a class:list={['book', { square: isSquare(b) }]} href={route(lang, 'books', b.id)} data-video-trigger={b.video ? '' : undefined}>
+      {/* a square book (the comic) stands lower, so it is about as wide as the others */}
+      <Book3D book={b} height={isSquare(b) ? '13rem' : '18rem'} label={s.books.cover(b.title)} />
       <span class="label">{b.title} →</span>
     </a>
   ))}
@@ -27,7 +29,7 @@ const s = t(lang);
 
 <style>
   .shelf {
-    display: grid; grid-template-columns: 12rem repeat(2, minmax(0, 1fr)); gap: 2rem;
+    display: grid; grid-template-columns: 12rem repeat(var(--n), minmax(0, 1fr)); gap: 2rem;
     align-items: end; justify-items: center;
   }
   .note { margin: 0; align-self: center; transform: rotate(-6deg); font-family: var(--hand); font-size: 1.9rem; line-height: 1.3; color: var(--accent); }
@@ -38,9 +40,10 @@ const s = t(lang);
   .book { display: grid; justify-items: center; gap: 1.25rem; text-decoration: none; color: var(--accent); perspective: 1400px; }
   .label { font-family: var(--mono); font-weight: 600; }
   @media (max-width: 860px) {
-    .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3rem; }
     .note { display: none; }
     .book :global(.book-3d) { --h: 13rem !important; }
+    .book.square :global(.book-3d) { --h: 10rem !important; }
   }
   @media (max-width: 480px) { .shelf { grid-template-columns: 1fr; } }
 </style>

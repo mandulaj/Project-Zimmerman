@@ -3,6 +3,30 @@ import type { Lang } from '../i18n';
 import vladivostop from '../assets/books/vladivostop.jpg';
 import jasanove from '../assets/books/jasanove-basne.jpg';
 
+/**
+ * Komix pages, cut from the scan by scripts/split-komix.py. Files are named by their place in the
+ * scan (p<sheet>-<panel>, panels row by row); this list is the reading order – reorder freely.
+ * The first page is the front cover, the last one the back cover.
+ */
+const KOMIX_ORDER = [
+  'p08-2', // cover: Plzeňský dark komiks
+  'p01-1', 'p01-2', 'p01-3', 'p01-4', 'p01-5', 'p01-6',
+  'p02-1', 'p02-2', 'p02-3', 'p02-4', 'p02-5', 'p02-6',
+  'p03-1', 'p03-2', 'p03-3', 'p03-4', 'p03-5', 'p03-6',
+  'p04-1', 'p04-2', 'p04-3', 'p04-4', 'p04-5', 'p04-6',
+  'p05-1', 'p05-2', 'p05-3', 'p05-4', 'p05-5', 'p05-6',
+  'p06-1', 'p06-2', 'p06-3', 'p06-4', 'p06-5', 'p06-6',
+  'p07-1', 'p07-2', 'p07-3', 'p07-4', 'p07-5', 'p07-6',
+  'p08-3', 'p08-4', 'p08-5', 'p08-6',
+  'p08-1', // back: credits
+];
+const komixFiles = import.meta.glob<ImageMetadata>('../assets/komix/*.jpg', { eager: true, import: 'default' });
+const komix = KOMIX_ORDER.map((name) => {
+  const img = komixFiles[`../assets/komix/${name}.jpg`];
+  if (!img) throw new Error(`Komix page ${name}.jpg not found in src/assets/komix`);
+  return img;
+});
+
 export interface Book {
   id: string;
   title: string;
@@ -13,15 +37,17 @@ export interface Book {
   spineInk: string;
   year: number;
   pages: number;
-  isbn: string;
+  isbn?: string;
   illustrator?: string;
-  buy: string;
+  buy?: string;
   soldOut?: boolean;
   /** Intro video, played when arriving at the book via its link. */
   video?: { webm: string; mp4: string };
   description: Record<Lang, string[]>;
   /** Related articles (ids in the Czech collection). */
   related: string[];
+  /** Pages to leaf through in the on-page flipbook (first = front cover, last = back cover). */
+  flipbook?: ImageMetadata[];
 }
 
 export const BOOKS: Book[] = [
@@ -73,5 +99,28 @@ export const BOOKS: Book[] = [
       ],
     },
     related: ['stopem-na-dalny-vychod', 'stopem-do-vladivostoku', 'cerna-duse-sachalinu'],
+  },
+  {
+    id: 'komix',
+    title: 'Plzeňský dark komiks',
+    subtitle: { cs: 'Komix', en: 'A comic' },
+    cover: komix[0],
+    spine: '#f4f1ea',
+    spineInk: '#1a1a1a',
+    year: 2025,
+    pages: komix.length,
+    illustrator: 'Kateřina Mandulová',
+    description: {
+      cs: [
+        'Samizdatový komiks o Plzni a okolí – Krimi Plzeň, místní názvy, pivo a černý humor.',
+        'Nakreslila Kateřina Mandulová, komiksový konzultant Jan Rambousek Král, technická podpora Alexandros Rusidis. Prolistujte si ho.',
+      ],
+      en: [
+        'A samizdat comic about Pilsen and its surroundings – crime news, local place names, beer and dark humour.',
+        'Drawn by Kateřina Mandulová, comic consultant Jan Rambousek Král, technical support Alexandros Rusidis. Leaf through it below. The comic is in Czech.',
+      ],
+    },
+    related: [],
+    flipbook: komix,
   },
 ];
