@@ -16,6 +16,7 @@ const { webm, mp4, lang } = Astro.props;
 ---
 
 <div class="video-overlay" aria-hidden="true">
+  <div class="frame">
   <video playsinline preload="metadata">
     <source src={webm} type="video/webm" />
     <source src={mp4} type="video/mp4" />
@@ -25,6 +26,7 @@ const { webm, mp4, lang } = Astro.props;
     <span>{t(lang).books.soundOn}</span>
   </button>
   <button class="skip" type="button" tabindex="-1">{t(lang).books.skip}</button>
+  </div>
 </div>
 
 <script>
@@ -98,7 +100,14 @@ const { webm, mp4, lang } = Astro.props;
     opacity: 0; visibility: hidden; transform: scale(.985);
     transition: opacity .5s ease, transform .5s var(--ease), visibility 0s linear .5s;
   }
-  .video-overlay video { width: 100%; height: 100%; object-fit: contain; }
+  .frame { position: relative; height: 100%; }
+  .video-overlay video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* On narrow screens the panel is a tall stack (cover, text, map): show the video full width at
+     its top instead of letterboxed in the middle, with the buttons right under the picture. */
+  @media (max-width: 800px) {
+    .frame { height: auto; }
+    .video-overlay video { height: auto; }
+  }
   .video-overlay:global(.on) { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease, transform .5s var(--ease); }
   /* last seconds: picture fades away (sound keeps playing), clicks go through to the page */
   .video-overlay:global(.on.fading) { opacity: 0; pointer-events: none; transition: opacity 1s ease; }
