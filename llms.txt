@@ -1,6 +1,6 @@
 # Kateřina Mandulová
 
-> Mountaineer, independent traveller and author of the books Vladivostop and Jasanové básně. Horalka, nezávislá cestovatelka a autorka knih Vladivostop a Jasanové básně.
+> Mountaineer, independent traveller and author of the books Vladivostop and Jasanové básně and the comic Plzeňský dark komiks. Horalka, nezávislá cestovatelka a autorka knih Vladivostop, Jasanové básně a Plzeňský dark komiks.
 
 Personal website of Kateřina Mandulová, Czech mountaineer, traveller and author. The site is in Czech (default) with English translations under /en.
 
@@ -8,12 +8,12 @@ Personal website of Kateřina Mandulová, Czech mountaineer, traveller and autho
 
 - [Domů – Kateřina Mandulová (cs)](https://mandulova.cz/)
 - [Články (cs)](https://mandulova.cz/clanky): Články, reportáže a rozhovory Kateřiny Mandulové z hor a cest.
-- [Knížky (cs)](https://mandulova.cz/knizky): Knihy Kateřiny Mandulové: Vladivostop a Jasanové básně.
+- [Knížky (cs)](https://mandulova.cz/knizky): Knihy Kateřiny Mandulové: Vladivostop, Jasanové básně a Plzeňský dark komiks.
 - [Galerie (cs)](https://mandulova.cz/galerie): Fotografie z cest a hor – Tibet, Pamír, Sibiř, Andy a další.
 - [Chystané akce (cs)](https://mandulova.cz/akce): Chystané přednášky, křty a akce Kateřiny Mandulové.
 - [Home – Kateřina Mandulová (en)](https://mandulova.cz/en)
 - [Articles (en)](https://mandulova.cz/en/articles): Articles, reports and interviews by Kateřina Mandulová from the mountains and the road.
-- [Books (en)](https://mandulova.cz/en/books): Books by Kateřina Mandulová: Vladivostop and Jasanové básně (Ash-Wood Poems).
+- [Books (en)](https://mandulova.cz/en/books): Books by Kateřina Mandulová: Vladivostop, Jasanové básně (Ash-Wood Poems) and the comic Plzeňský dark komiks.
 - [Gallery (en)](https://mandulova.cz/en/gallery): Photographs from journeys and mountains – Tibet, the Pamirs, Siberia, the Andes and more.
 - [Upcoming events (en)](https://mandulova.cz/en/events): Upcoming talks, book launches and events with Kateřina Mandulová.
 
@@ -21,6 +21,7 @@ Personal website of Kateřina Mandulová, Czech mountaineer, traveller and autho
 
 - [Jasanové básně (2017)](https://mandulova.cz/en/books/jasanove-basne): Ash-Wood Poems – verses about skiing on ash-wood skis. ISBN 978-80-270-2161-1.
 - [Vladivostop (2010)](https://mandulova.cz/en/books/vladivostop): Notes from a journey to the Far East. ISBN 978-80-254-8245-2.
+- [Plzeňský dark komiks (2025)](https://mandulova.cz/en/books/komix): A comic.
 
 ## Articles (English)
 
