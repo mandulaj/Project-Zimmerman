@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Book3D from '../components/Book3D.astro';
 import VideoOverlay from '../components/VideoOverlay.astro';
 import RouteMap from '../components/RouteMap.astro';
+import Flipbook from '../components/Flipbook.astro';
 import { BOOKS } from '../data/books';
 import { getCsArticles, getTranslations } from '../lib/articles';
 import { SITE } from '../lib/site';
@@ -56,7 +57,7 @@ const related = (ids: string[]) =>
         {b.video && <VideoOverlay webm={b.video.webm} mp4={b.video.mp4} lang={lang} />}
         <div class="cover-col">
           <div class="model" data-video-trigger={b.video ? '' : undefined}>
-            <Book3D book={b} height="22rem" label={s.books.cover(b.title)} />
+            <Book3D book={b} height={b.cover.height / b.cover.width < 1.15 ? '18rem' : '22rem'} label={s.books.cover(b.title)} />
           </div>
           {b.video && <button class="btn btn-ghost replay" type="button" data-play>{s.books.playVideo}</button>}
         </div>
@@ -70,9 +71,11 @@ const related = (ids: string[]) =>
             <div><dt>{s.books.pages}</dt><dd>{b.pages}</dd></div>
             {b.illustrator && <div><dt>{s.books.illustrations}</dt><dd>{b.illustrator}</dd></div>}
           </dl>
-          <p class="links">
-            <a class="btn" href={b.buy} rel="noopener">{s.books.buy} ↗</a>
-          </p>
+          {b.buy && (
+            <p class="links">
+              <a class="btn" href={b.buy} rel="noopener">{s.books.buy} ↗</a>
+            </p>
+          )}
           {b.soldOut && <p class="meta">{s.books.soldOut} <a href={`${route(lang, 'home') === '/' ? '' : route(lang, 'home')}/#kontakt`}>{s.books.soldOutLink}</a></p>}
           {related(b.related).length > 0 && (
             <div class="related">
@@ -86,6 +89,7 @@ const related = (ids: string[]) =>
           )}
         </div>
         {b.id === 'vladivostop' && <div class="route-row"><RouteMap lang={lang} /></div>}
+        {b.flipbook && <div class="flip-row"><Flipbook pages={b.flipbook} title={b.title} lang={lang} /></div>}
       </article>
     ))}
 
@@ -109,7 +113,8 @@ const related = (ids: string[]) =>
   .model { position: relative; perspective: 1400px; display: grid; place-items: center; min-height: 22rem; width: 100%; }
 
   .book { position: relative; }
-  .route-row { grid-column: 1 / -1; min-width: 0; }
+  .route-row, .flip-row { grid-column: 1 / -1; min-width: 0; }
+  .flip-row { padding-top: 1.5rem; border-top: 1px solid var(--divider); }
 
   .replay { font-size: .85rem; }
   .kicker { text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 .25rem; font-size: .85rem; }
@@ -127,6 +132,6 @@ const related = (ids: string[]) =>
   @media (max-width: 800px) {
     .book { grid-template-columns: 1fr; }
     .model { min-height: 0; }
-    .model :global(.book-3d) { --h: 17rem !important; }
+    .model :global(.book-3d) { --h: min(17rem, 70vw * var(--ratio)) !important; }
   }
 </style>

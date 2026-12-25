@@ -37,7 +37,7 @@ export const ui = {
     langSwitch: 'English',
     langSwitchLabel: 'Switch to English',
     tagline: 'Horalka, cestovatelka a spisovatelka',
-    description: 'Horalka, nezávislá cestovatelka a autorka knih Vladivostop a Jasanové básně.',
+    description: 'Horalka, nezávislá cestovatelka a autorka knih Vladivostop, Jasanové básně a Plzeňský dark komiks.',
     home: 'Domů',
     back: 'Zpět',
     readMin: (n: number) => `~${n} min čtení`,
@@ -131,7 +131,7 @@ export const ui = {
     books: {
       title: 'Knížky',
       kicker: 'Kniha',
-      description: 'Knihy Kateřiny Mandulové: Vladivostop a Jasanové básně.',
+      description: 'Knihy Kateřiny Mandulové: Vladivostop, Jasanové básně a Plzeňský dark komiks.',
       buy: 'Koupit na Kosmas.cz',
       soldOut: 'Na Kosmasu je momentálně rozebráno –',
       soldOutLink: 'zkuste se mi ozvat.',
@@ -147,6 +147,13 @@ export const ui = {
       author:
         'právnička, horalka a nezávislá cestovatelka. Na cestách strávila více než tři roky života. Stopem procestovala Sibiř a Dálný východ, americký divoký západ, jihoamerické Altiplano i poušť Atakama, tibetskou náhorní plošinu, pákistánský Karakoram, kazašskou step i gruzínsko-turecké pohraničí. Často křižuje Evropu, proto i Vás si někdy může stopnout na evropských dálnicích.',
       cover: (t: string) => `Obálka knihy ${t}`,
+      flip: {
+        label: (t: string) => `${t} – listovací knížka`,
+        prev: 'Předchozí stránka',
+        next: 'Další stránka',
+        hint: 'Listujte šipkami, kliknutím na roh stránky nebo tažením',
+        page: 'Stránka',
+      },
     },
     events: {
       title: 'Chystané akce',
@@ -191,7 +198,7 @@ export const ui = {
     langSwitch: 'Česky',
     langSwitchLabel: 'Přepnout do češtiny',
     tagline: 'Mountaineer, traveller and writer',
-    description: 'Mountaineer, independent traveller and author of the books Vladivostop and Jasanové básně.',
+    description: 'Mountaineer, independent traveller and author of the books Vladivostop and Jasanové básně and the comic Plzeňský dark komiks.',
     home: 'Home',
     back: 'Back',
     readMin: (n: number) => `~${n} min read`,
@@ -285,7 +292,7 @@ export const ui = {
     books: {
       title: 'Books',
       kicker: 'Book',
-      description: 'Books by Kateřina Mandulová: Vladivostop and Jasanové básně (Ash-Wood Poems).',
+      description: 'Books by Kateřina Mandulová: Vladivostop, Jasanové básně (Ash-Wood Poems) and the comic Plzeňský dark komiks.',
       buy: 'Buy at Kosmas.cz',
       soldOut: 'Currently sold out at Kosmas –',
       soldOutLink: 'feel free to get in touch.',
@@ -301,6 +308,13 @@ export const ui = {
       author:
         'lawyer, mountaineer and independent traveller. She has spent more than three years of her life on the road, hitchhiking across Siberia and the Russian Far East, the American Wild West, the South American Altiplano and the Atacama Desert, the Tibetan Plateau, the Karakoram, the Kazakh steppe and the Georgian–Turkish borderlands. She often criss-crosses Europe, so she might one day be thumbing a ride from you.',
       cover: (t: string) => `Cover of the book ${t}`,
+      flip: {
+        label: (t: string) => `${t} – flip-through book`,
+        prev: 'Previous page',
+        next: 'Next page',
+        hint: 'Turn the pages with the arrows, by clicking a page corner or by swiping',
+        page: 'Page',
+      },
     },
     events: {
       title: 'Upcoming events',
