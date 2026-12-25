@@ -124,3 +124,10 @@ export const BOOKS: Book[] = [
     flipbook: komix,
   },
 ];
+
+/** Order on the books page (/knizky); the home-page shelf keeps the order of BOOKS. */
+const BOOKS_PAGE_ORDER = ['komix', 'jasanove-basne', 'vladivostop'];
+export const BOOKS_PAGE = [...BOOKS].sort((a, b) => {
+  const ia = BOOKS_PAGE_ORDER.indexOf(a.id), ib = BOOKS_PAGE_ORDER.indexOf(b.id);
+  return (ia < 0 ? Infinity : ia) - (ib < 0 ? Infinity : ib);
+});
