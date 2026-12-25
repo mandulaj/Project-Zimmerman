@@ -145,6 +145,22 @@ const last = imgs.length - 1;
 
     prev.addEventListener('click', () => flip.flipPrev('bottom'));
     next.addEventListener('click', () => flip.flipNext('bottom'));
+    // A sideways swipe over the book turns the page and must not also scroll the page: once a
+    // touch is clearly horizontal, stop the browser from panning. Vertical swipes still scroll.
+    let t0: { x: number; y: number } | null = null;
+    let horizontal: boolean | null = null;
+    stage.addEventListener('touchstart', (e) => {
+      t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      horizontal = null;
+    }, { passive: true });
+    stage.addEventListener('touchmove', (e) => {
+      if (!t0) return;
+      const dx = Math.abs(e.touches[0].clientX - t0.x), dy = Math.abs(e.touches[0].clientY - t0.y);
+      if (horizontal === null && dx + dy > 6) horizontal = dx > dy;
+      if (horizontal && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    stage.addEventListener('touchend', () => { t0 = null; }, { passive: true });
+
     root.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') flip.flipPrev('bottom');
       else if (e.key === 'ArrowRight') flip.flipNext('bottom');
@@ -178,6 +194,10 @@ const last = imgs.length - 1;
     align-items: center;
     gap: .75rem 1rem;
     outline: none;
+    /* page turns rebuild the pages' DOM; never let that move the scroll position */
+    overflow-anchor: none;
+    /* quick repeated taps turn pages, they must not double-tap-zoom/scroll on phones */
+    touch-action: manipulation;
   }
   .flipbook:focus-visible .stage { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
   .stage { grid-area: stage; min-width: 0; padding: .75rem 0 1.25rem; position: relative; }
@@ -233,6 +253,7 @@ const last = imgs.length - 1;
 
   /* Controls */
   .nav {
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     width: 3rem; height: 3rem; border-radius: 50%;
     display: grid; place-items: center; padding: 0; cursor: pointer;
     color: var(--accent); background: var(--card-bg); border: 1px solid var(--glass-border);
@@ -253,6 +274,9 @@ const last = imgs.length - 1;
   .counter { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 
   @media (max-width: 700px) {
+    /* one page view: the page being turned swings out to the left of the screen – keep it (and
+       its shadows) inside the book's box so it never widens the page or shifts the viewport */
+    .stage { overflow-x: clip; }
     .flipbook { grid-template-columns: auto 1fr auto; grid-template-areas: 'stage stage stage' 'prev status next'; gap: .5rem; }
     .stage { padding-bottom: .5rem; }
     .flipbook:not(.ready) .book { grid-template-columns: 1fr; aspect-ratio: 1; }
