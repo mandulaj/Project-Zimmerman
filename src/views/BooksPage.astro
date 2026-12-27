@@ -56,10 +56,17 @@ const related = (ids: string[]) =>
       <article class="panel glass book" id={b.id} data-video-book={b.video ? '' : undefined}>
         {b.video && <VideoOverlay webm={b.video.webm} mp4={b.video.mp4} lang={lang} />}
         <div class="cover-col">
-          <div class="model" data-video-trigger={b.video ? '' : undefined}>
-            <Book3D book={b} height={b.cover.height / b.cover.width < 1.15 ? '18rem' : '22rem'} label={s.books.cover(b.title)} />
-          </div>
+          {b.flipbook ? (
+            <a class="model" href={`#${b.id}-listovat`} data-flip-open title={s.books.flip.open}>
+              <Book3D book={b} height={b.cover.height / b.cover.width < 1.15 ? '18rem' : '22rem'} label={s.books.cover(b.title)} />
+            </a>
+          ) : (
+            <div class="model" data-video-trigger={b.video ? '' : undefined}>
+              <Book3D book={b} height={b.cover.height / b.cover.width < 1.15 ? '18rem' : '22rem'} label={s.books.cover(b.title)} />
+            </div>
+          )}
           {b.video && <button class="btn btn-ghost replay" type="button" data-play>{s.books.playVideo}</button>}
+          {b.flipbook && <a class="btn btn-ghost replay" href={`#${b.id}-listovat`} data-flip-open>{s.books.flip.open} ↓</a>}
         </div>
         <div class="text">
           <p class="kicker mono">{s.books.kicker} · {b.year}</p>
@@ -89,7 +96,7 @@ const related = (ids: string[]) =>
           )}
         </div>
         {b.id === 'vladivostop' && <div class="route-row"><RouteMap lang={lang} /></div>}
-        {b.flipbook && <div class="flip-row"><Flipbook pages={b.flipbook} title={b.title} lang={lang} /></div>}
+        {b.flipbook && <div class="flip-row"><Flipbook pages={b.flipbook} title={b.title} lang={lang} id={`${b.id}-listovat`} /></div>}
       </article>
     ))}
 

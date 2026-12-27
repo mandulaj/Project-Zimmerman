@@ -37,6 +37,9 @@ declare module 'page-flip/dist/js/page-flip.module.js' {
     getPageCount(): number;
     getCurrentPageIndex(): number;
     getOrientation(): 'portrait' | 'landscape';
+    getState(): 'read' | 'user_fold' | 'fold_corner' | 'flipping';
+    /** Low-level control, used for the "peek" hint: fold the page towards a point, then let go. */
+    getFlipController(): { fold(globalPos: { x: number; y: number }): void; stopMove(): void };
     /** Book area in px, relative to the .stf__block element. */
     getBoundsRect(): { left: number; top: number; width: number; height: number; pageWidth: number };
     on(event: 'init' | 'flip' | 'changeOrientation' | 'changeState' | 'update', cb: (e: WidgetEvent) => void): this;
