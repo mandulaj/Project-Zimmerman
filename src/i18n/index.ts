@@ -153,6 +153,7 @@ export const ui = {
         next: 'Další stránka',
         hint: 'Listujte šipkami, kliknutím na roh stránky nebo tažením',
         page: 'Stránka',
+        open: 'Prolistovat',
       },
     },
     events: {
@@ -314,6 +315,7 @@ export const ui = {
         next: 'Next page',
         hint: 'Turn the pages with the arrows, by clicking a page corner or by swiping',
         page: 'Page',
+        open: 'Leaf through',
       },
     },
     events: {
